@@ -71,6 +71,30 @@ class UserController extends Controller
     }
 
     /**
+     * Deactivate a user
+     *
+     * Revokes all of the user's tokens and deactivates the account. You cannot deactivate yourself (`422`).
+     */
+    public function deactivate(Request $request, User $user): JsonResponse
+    {
+        $this->users->deactivate($user, $request->user());
+
+        return response()->json(['message' => 'User account deactivated successfully.']);
+    }
+
+    /**
+     * Reactivate a user
+     *
+     * Re-enables an inactive user account. Returns `409` if the user is already active.
+     */
+    public function reactivate(Request $request, User $user): JsonResponse
+    {
+        $this->users->reactivate($user, $request->user());
+
+        return response()->json(['message' => 'User account reactivated successfully.']);
+    }
+    
+    /**
      * Delete a user
      *
      * Revokes all of the user's tokens and deletes the account. You cannot delete yourself (`422`).

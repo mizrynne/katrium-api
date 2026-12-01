@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('mobile')->nullable(); 
             $table->string('country', 2)->nullable(); 
             $table->enum('tag', ['regular', 'vip', 'blacklisted'])->default('regular');
-            $table->integer('total_stays')->default(1);
+            $table->integer('total_stays')->default(0);
             $table->string('notes')->nullable();
             $table->timestamps();
         });

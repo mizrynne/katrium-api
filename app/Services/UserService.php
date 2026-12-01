@@ -34,6 +34,7 @@ class UserService
             $user = User::create([
                 'name'  => $data['name'],
                 'email' => $data['email'],
+                'is_active' => false,
             ]);
 
             $user->assignRole($data['role']);
@@ -85,8 +86,55 @@ class UserService
     }
 
     /**
+     * Deactivate an active user account and revoke all active tokens.
+     *
+     * @throws ValidationException   when deactivating yourself (422)
+     * @throws ConflictHttpException when the user is already inactive (409)
+     */
+    public function deactivate(User $user, User $actor): void
+    {
+        if ($actor->is($user)) {
+            throw ValidationException::withMessages([
+                'user' => 'You cannot deactivate your own user account.',
+            ]);
+        }
+
+        if (! $user->is_active) {
+            throw new ConflictHttpException('This user account is already inactive.');
+        }
+
+        DB::transaction(function () use ($user) {
+            $user->forceFill(['is_active' => false])->save();
+            $user->tokens()->delete();
+        });
+    }
+
+    /**
+     * Re-enable an inactive user account.
+     *
+     * @throws ValidationException   when reactivating yourself (422)
+     * @throws ConflictHttpException when the user is already active (409)
+     */
+    public function reactivate(User $user, User $actor): void
+    {
+        if ($actor->is($user)) {
+            throw ValidationException::withMessages([
+                'user' => 'You cannot reactivate your own user account.',
+            ]);
+        }
+
+        if ($user->is_active) {
+            throw new ConflictHttpException('This user account is already active.');
+        }
+
+        $user->forceFill(['is_active' => true])->save();
+    }
+
+    /**
+     * Permanently delete an unused user account.
+     *
      * @throws ValidationException  when deleting yourself (422)
-     * @throws ConflictHttpException when other records still reference the user (409)
+     * @throws ConflictHttpException when the user account has been used or is referenced by other records (409)
      */
     public function delete(User $user, User $actor): void
     {
@@ -96,9 +144,9 @@ class UserService
             ]);
         }
 
-        if (GuestViolation::query()->where('recorded_by_user_id', $user->getKey())->exists()) {
+        if ($user->is_active || $user->google_id !== null) {
             throw new ConflictHttpException(
-                'This user has recorded guest violations, so the account must be kept for the audit trail.'
+                'Only inactive accounts that have never been linked to Google can be deleted.'
             );
         }
 
@@ -108,7 +156,7 @@ class UserService
                 $user->delete();
             });
         } catch (QueryException $e) {
-            // 23503 = foreign_key_violation: a reference we did not pre-check (or a violation recorded in a race).
+            // 23503 = foreign_key_violation: a reference we did not pre-check.
             if (($e->errorInfo[0] ?? null) === '23503') {
                 throw new ConflictHttpException('This user is still referenced by other records and cannot be deleted.');
             }

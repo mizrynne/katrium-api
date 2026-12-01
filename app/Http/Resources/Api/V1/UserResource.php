@@ -25,6 +25,7 @@ class UserResource extends JsonResource
             'direct_permissions' => $this->names($this->permissions),
             'permissions'        => $this->names($this->getAllPermissions()),
             'has_signed_in'      => $this->google_id !== null,
+            'is_active'          => $this->is_active,
             'created_at'         => $this->created_at?->toIso8601String(),
             'updated_at'         => $this->updated_at?->toIso8601String(),
         ];

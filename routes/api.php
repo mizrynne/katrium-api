@@ -25,6 +25,8 @@ Route::prefix('v1')->group(function () {
 
         Route::get('access-catalog', AccessCatalogController::class)->middleware(PermissionMiddleware::using('manage:users'));
         Route::apiResource('users', UserController::class)->middleware(PermissionMiddleware::using('manage:users'));
+        Route::patch('users/{user}/deactivate', [UserController::class, 'deactivate'])->middleware(PermissionMiddleware::using('manage:users'));
+        Route::patch('users/{user}/reactivate', [UserController::class, 'reactivate'])->middleware(PermissionMiddleware::using('manage:users'));
 
         Route::controller(PropertyController::class)->prefix('properties')->group(function () {
             Route::get('/', 'index')->middleware(PermissionMiddleware::using('view:units'));

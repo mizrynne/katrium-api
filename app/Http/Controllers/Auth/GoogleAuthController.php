@@ -59,10 +59,19 @@ class GoogleAuthController extends Controller
             ], 403);
         }
 
+        if ($user->google_id) {
+            if ($user->is_active == false) {
+                return response()->json([
+                    'message' => 'Access denied',
+                ], 403);
+            }
+        }
+
         $user->update([
             'google_id' => $googleUser->getId(),
             'avatar' => $googleUser->getAvatar(),
             'name' => $googleUser->getName(),
+            'is_active' => true,
         ]);
 
         $user->tokens()->delete();
