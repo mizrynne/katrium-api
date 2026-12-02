@@ -6,7 +6,7 @@ php artisan config:cache
 php artisan route:cache
 
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
-  php artisan migrate --force
+  php artisan migrate:fresh --force
 fi
 
 if [ "${RUN_SEEDER:-false}" = "true" ]; then
