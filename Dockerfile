@@ -43,5 +43,3 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
 EXPOSE 10000
 ENTRYPOINT ["entrypoint.sh"]
 CMD ["apache2-foreground"]
-
-RUN php artisan migrate:fresh --seed --force
