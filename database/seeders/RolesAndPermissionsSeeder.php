@@ -21,7 +21,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'manage:guests',
             'manage:calendar', 'view:calendar',
             'manage:bookings', 'view:bookings',
-            'manage:financials', 'view:financials'
+            'manage:financials', 'view:financials', 'approve:financials'
         ];
 
         foreach ($permissions as $permission) {

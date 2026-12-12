@@ -27,14 +27,16 @@ class BookingService
         'unit_id', 'check_in', 'check_out', 'status', 'num_adults', 'num_children', 'total_price', 'deposit', 'guest_id',
     ];
 
-    public function __construct(private readonly GuestService $guests) {}
+    public function __construct(private readonly GuestService $guests, private readonly LedgerPostingService $ledger) {}
 
     public function paginate(User $user, array $filters): LengthAwarePaginator
     {
         $query = Booking::query()
             ->with([
                 'unit:id,name,property_id',
-                'guest:id,first_name,last_name,email,phone,mobile,tag,total_stays',
+                'guest' => fn ($q) => $q
+                        ->select('id', 'first_name', 'last_name', 'email', 'phone', 'mobile', 'tag')
+                        ->withCompletedStays(),
             ])
             ->visibleTo($user);
 
@@ -108,17 +110,14 @@ class BookingService
                 $booking->forceFill(['api_reference' => config('beds24.api_reference_prefix').$booking->id])->save();
             }
 
-            if ($guest) {
-                $this->guests->refreshTotalStays($guest->id);
-            }
-
+            $this->ledger->syncBookingSafely($booking);
             return $booking;
         });
 
         $this->dispatchPush($booking);
         BookingChanged::dispatch($booking, 'created');
 
-        return $booking->load(['unit', 'guest']);
+        return $this->hydrate($booking);
     }
 
     public function update(Booking $booking, array $data): Booking
@@ -158,10 +157,9 @@ class BookingService
             $attributes['check_out'] ?? $booking->check_out,
         );
 
-        $oldGuestId = $booking->guest_id;
         $previousUnitId = $booking->unit_id;
 
-        DB::transaction(function () use ($booking, $attributes, $data, $isDirect, $oldGuestId) {
+        DB::transaction(function () use ($booking, $attributes, $data, $isDirect) {
             if ($guest = $this->resolveGuest($data)) {
                 $attributes['guest_id'] = $guest->id;
             }
@@ -173,11 +171,8 @@ class BookingService
                 $booking->sync_error = null;
             }
 
+            $this->ledger->syncBookingSafely($booking);
             $this->persist($booking);
-
-            foreach (array_unique(array_filter([$oldGuestId, $booking->guest_id])) as $guestId) {
-                $this->guests->refreshTotalStays($guestId);
-            }
         });
 
         if ($booking->sync_status === 'pending') {
@@ -185,7 +180,7 @@ class BookingService
         }
         BookingChanged::dispatch($booking, 'updated', $previousUnitId !== $booking->unit_id ? $previousUnitId : null);
 
-        return $booking->load(['unit', 'guest']);
+        return $this->hydrate($booking);
     }
 
     public function cancel(Booking $booking): Booking
@@ -198,22 +193,19 @@ class BookingService
         }
 
         if ($booking->status === 'canceled') {
-            return $booking->load(['unit', 'guest']); // idempotent
+            return $this->hydrate($booking); // idempotent
         }
 
         DB::transaction(function () use ($booking) {
             $booking->fill(['status' => 'canceled', 'sync_status' => 'pending', 'sync_error' => null]);
+            $this->ledger->syncBookingSafely($booking);
             $this->persist($booking);
-
-            if ($booking->guest_id) {
-                $this->guests->refreshTotalStays($booking->guest_id);
-            }
         });
 
         $this->dispatchPush($booking);
         BookingChanged::dispatch($booking, 'cancelled');
 
-        return $booking->load(['unit', 'guest']);
+        return $this->hydrate($booking);
     }
 
     /**
@@ -252,11 +244,9 @@ class BookingService
                 'last_synced_at' => now(),
                 'channel_data' => $n['channel_data'],
             ]);
-            $this->persist($existing);
 
-            if ($existing->guest_id) {
-                $this->guests->refreshTotalStays($existing->guest_id);
-            }
+            $this->ledger->syncBookingSafely($existing);
+            $this->persist($existing);
 
             BookingChanged::dispatch($existing, 'cancelled');
 
@@ -316,9 +306,7 @@ class BookingService
             $action = 'created';
         }
 
-        if ($booking->guest_id) {
-            $this->guests->refreshTotalStays($booking->guest_id);
-        }
+        $this->ledger->syncBookingSafely($booking);
 
         BookingChanged::dispatch(
             $booking,
@@ -428,5 +416,14 @@ class BookingService
         }
 
         return Carbon::parse($value, $tz)->setTimezone($tz);
+    }
+
+    /** The eager-load shape every BookingResource response expects (guest carries the computed total_stays). */
+    public function hydrate(Booking $booking): Booking
+    {
+        return $booking->load([
+            'unit',
+            'guest' => fn ($q) => $q->withCompletedStays(),
+        ]);
     }
 }

@@ -26,6 +26,7 @@ class GuestController extends Controller
      * Two response tiers: callers with `manage:guests` get contact data, tag, notes, stats and violations;
      * read-only callers (`view:bookings`, i.e. Business Partners) get identity basics only, limited to guests
      * who stayed in their units. The `tag` filter is ignored for read-only callers.
+     * `lifetime_value` is the ledger income realised so far from the guest's bookings (OTA stays at the Beds24 net).
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -43,6 +44,7 @@ class GuestController extends Controller
      * Get a guest
      *
      * Same two-tier shape as the list endpoint. `404` when a read-only caller has no stay in their units.
+     * `lifetime_value` is the ledger income realised so far from the guest's bookings (OTA stays at the Beds24 net).
      */
     public function show(Request $request, int $guest): GuestResource
     {

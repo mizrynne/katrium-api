@@ -19,6 +19,7 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
+            'audit_month' => 'date',
             'check_in' => 'datetime',
             'check_out' => 'datetime',
             'last_synced_at' => 'datetime',
@@ -54,5 +55,11 @@ class Booking extends Model
         }
 
         return $query->whereHas('unit', fn (Builder $q) => $q->where('partner_id', $user->getKey()));
+    }
+
+    public function scopeCompleted(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['confirmed', 'altered'])
+            ->where('check_out', '<=', now(config('katrium.timezone'))->toDateTimeString());
     }
 }

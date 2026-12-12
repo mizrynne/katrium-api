@@ -5,4 +5,5 @@ return [
         'trim',
         explode(',', (string) env('BOOTSTRAP_EMAILS', ''))
     ))),
+    'timezone' => env('KATRIUM_TIMEZONE', 'Asia/Manila'),
 ];

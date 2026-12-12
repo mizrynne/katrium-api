@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Booking;
 use App\Models\Guest;
 use App\Models\Unit;
 use App\Models\User;
@@ -84,10 +83,12 @@ class GuestService
         $attrs = $this->normalizeForCreate($data);
 
         try {
-            return DB::transaction(fn (): Guest => Guest::query()->create($attrs));
+            $guest = DB::transaction(fn (): Guest => Guest::query()->create($attrs));
         } catch (UniqueConstraintViolationException) {
             throw $this->duplicateContact($attrs);
         }
+
+        return $this->loadStats($guest);
     }
 
     public function update(Guest $guest, array $data): Guest
@@ -102,17 +103,26 @@ class GuestService
             throw $this->duplicateContact($attrs, $guest->getKey());
         }
 
-        return $guest;
+        return $this->loadStats($guest);
     }
 
-    public function refreshTotalStays(int $guestId): void
+    private function withStats(Builder $query): Builder
     {
-        $count = Booking::query()
-            ->where('guest_id', $guestId)
-            ->whereNotIn('status', config('beds24.non_blocking_statuses'))
-            ->count();
+        return $query
+            ->withCompletedStays()
+            ->withCount(['bookings', 'violations'])
+            ->withSum(['ledgerIncome as lifetime_value' => Guest::realizedIncome()], 'ledger_transactions.amount');
+    }
 
-        Guest::query()->whereKey($guestId)->update(['total_stays' => $count]);
+    private function loadStats(Guest $guest): Guest
+    {
+        return $guest
+            ->loadCount([
+                'bookings',
+                'violations',
+                'bookings as total_stays' => fn ($q) => $q->completed(),
+            ])
+            ->loadSum(['ledgerIncome as lifetime_value' => Guest::realizedIncome()], 'ledger_transactions.amount');
     }
 
     public function paginate(User $actor, array $filters = []): LengthAwarePaginator
@@ -178,10 +188,7 @@ class GuestService
 
     private function normalizeForCreate(array $data): array
     {
-        $attrs = $this->normalizeFields($data);
-        $attrs['phone'] = ($attrs['phone'] ?? null) ?? ($attrs['mobile'] ?? null);
-
-        return $attrs;
+        return $this->normalizeFields($data);
     }
 
     private function findMatch(array $attrs): ?Guest
@@ -265,16 +272,6 @@ class GuestService
     public function isVisibleTo(Guest $guest, User $actor): bool
     {
         return $this->visibleTo(Guest::query(), $actor)->whereKey($guest->getKey())->exists();
-    }
-
-    private function withStats(Builder $query): Builder
-    {
-        return $query
-            ->withCount(['bookings', 'violations'])
-            ->withSum(
-                ['bookings as lifetime_value' => fn ($q) => $q->whereNotIn('status', ['canceled', 'noshow'])],
-                'total_price'
-            );
     }
 
     private function applySearch(Builder $query, string $term, bool $includeContact): Builder

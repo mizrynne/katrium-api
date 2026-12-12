@@ -57,8 +57,8 @@ class GuestResource extends JsonResource
         }
 
         return $data + [
-            'total_stays' => $this->total_stays,
-            'is_returning_guest' => $this->total_stays > 1,
+            '0total_stays' => $this->whenHas('total_stays', fn ($v) => (int) $v),
+            'is_returning_guest' => $this->whenHas('total_stays', fn ($v) => (int) $v >= 1),
             'email' => $this->email,
             'phone' => $this->phone,
             'mobile' => $this->mobile,

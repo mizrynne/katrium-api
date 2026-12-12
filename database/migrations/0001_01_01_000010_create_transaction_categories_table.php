@@ -13,11 +13,16 @@ return new class extends Migration
     {
         Schema::create('transaction_categories', function (Blueprint $table) {
             $table->id();
-            $table->string('name'); 
+            $table->string('name');
             $table->string('slug')->unique();
             $table->enum('type', ['income', 'expense']);
-            $table->string('beds24_mapping_code')->nullable()->index();
-            $table->boolean('is_system_locked')->default(false); 
+            $table->enum('treatment', ['operating', 'owner_settlement'])->default('operating');
+            $table->string('statement_line', 40)->comment('Groups categories into the printed statement lines');
+            $table->boolean('owner_addback')->default(false)->comment('Added back to the owner in the remittance (prorated dues)');
+            $table->boolean('requires_monthly_entry')->default(false)->comment('Statement cannot be approved without a row (electric, water)');
+            $table->boolean('is_system_locked')->default(false);
+            $table->boolean('is_active')->default(true);
+            $table->unsignedSmallInteger('sort_order')->default(0);
             $table->timestamps();
         });
     }

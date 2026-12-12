@@ -19,6 +19,18 @@ class UpdateUnitRequest extends FormRequest
         return $this->user()?->can('manage:units') ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        foreach (['owner_code'] as $field) {
+            $value = $this->input($field);
+
+            if (is_string($value)) {
+                $value = strtoupper(trim($value));
+                $this->merge([$field => $value === '' ? null : $value]);
+            }
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -44,6 +56,11 @@ class UpdateUnitRequest extends FormRequest
             'max_children'   => ['sometimes', 'nullable', 'integer', 'min:0'],
             'is_active'      => ['sometimes', 'boolean'],
             'partner_id'     => ['sometimes', 'nullable', 'integer', new IsBusinessPartner()],
+            'code'        => ['prohibited'],
+            'unit_number' => ['prohibited'],
+            'owner_code'  => ['sometimes', 'string', 'regex:/^[A-Z0-9]{2,6}$/'],
+            'base_rate'   => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'partner_share_percent' => ['sometimes', 'numeric', 'between:0,100'],
         ];
     }
 

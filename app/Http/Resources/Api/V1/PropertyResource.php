@@ -21,6 +21,8 @@ class PropertyResource extends JsonResource
         return [
             'id'             => $this->id,
             'beds24_id'      => $this->when($internal, $this->beds24_id),
+            'code'      => $this->code,
+            'base_rate' => $this->when($internal, $this->base_rate !== null ? (float) $this->base_rate : null),
             'name'           => $this->name,
             'currency'       => $this->currency,
             'timezone'       => $this->timezone,

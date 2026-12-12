@@ -6,12 +6,15 @@ use App\Support\PartnerScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\CodeGenerator;
 
 class Property extends Model
 {
     protected $fillable = [
         'beds24_id',
+        'code',
         'name',
+        'base_rate',
         'currency',
         'timezone',
         'address',
@@ -32,7 +35,17 @@ class Property extends Model
             'latitude'  => 'decimal:7',
             'longitude' => 'decimal:7',
             'is_active' => 'boolean',
+            'base_rate' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Property $property): void {
+            if (blank($property->code)) {
+                $property->code = CodeGenerator::uniquePropertyCode($property->name);
+            }
+        });
     }
 
     public function units(): HasMany

@@ -11,6 +11,7 @@ fi
 
 if [ "${RUN_SEEDER:-false}" = "true" ]; then
   php artisan db:seed --class=RolesAndPermissionsSeeder --force
+  php artisan db:seed --class=TransactionCategoriesSeeder --force
 fi
 
 exec "$@"

@@ -9,8 +9,9 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scr
 
 FROM php:8.4-apache-bookworm
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libpq-dev libzip-dev unzip \
- && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql pcntl zip bcmath opcache \
+&& apt-get install -y --no-install-recommends libpq-dev libzip-dev libpng-dev libjpeg-dev unzip \
+&& docker-php-ext-configure gd --with-jpeg \
+&& docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql pcntl zip bcmath opcache gd \
  && a2enmod rewrite headers \
  && rm -rf /var/lib/apt/lists/*
 

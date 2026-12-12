@@ -12,6 +12,12 @@ use App\Http\Controllers\Api\V1\GuestController;
 use App\Http\Controllers\Api\V1\GuestViolationController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\Beds24WebhookController;
+use App\Http\Controllers\Api\V1\TransactionCategoryController;
+use App\Http\Controllers\Api\V1\FinancialRuleController;
+use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\FinancialSummaryController;
+use App\Http\Controllers\Api\V1\LedgerGenerationController;
+use App\Http\Controllers\Api\V1\StatementController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth/google')->middleware('throttle:auth')->group(function () {
@@ -63,11 +69,49 @@ Route::prefix('v1')->group(function () {
             Route::match(['put', 'patch'], '{booking}', 'update')->whereNumber('booking')->middleware(PermissionMiddleware::using('manage:bookings'));
             Route::delete('{booking}', 'destroy')->whereNumber('booking')->middleware(PermissionMiddleware::using('manage:bookings'));
         });
+
+        Route::controller(TransactionCategoryController::class)->prefix('transaction-categories')->group(function () {
+            Route::get('/', 'index')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::post('/', 'store')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::match(['put', 'patch'], '{category}', 'update')->whereNumber('category')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::delete('{category}', 'destroy')->whereNumber('category')->middleware(PermissionMiddleware::using('manage:financials'));
+        });
+
+        Route::controller(FinancialRuleController::class)->prefix('financial-rules')->group(function () {
+            Route::get('/', 'index')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::get('resolved', 'resolved')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::post('/', 'store')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::get('{rule}', 'show')->whereNumber('rule')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::match(['put', 'patch'], '{rule}', 'update')->whereNumber('rule')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::delete('{rule}', 'destroy')->whereNumber('rule')->middleware(PermissionMiddleware::using('manage:financials'));
+        });
+
+        Route::controller(LedgerController::class)->prefix('ledger')->group(function () {
+            Route::get('/', 'index')->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
+            Route::post('/', 'store')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::post('bulk', 'bulk')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::get('{entry}', 'show')->whereNumber('entry')->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
+            Route::match(['put', 'patch'], '{entry}', 'update')->whereNumber('entry')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::delete('{entry}', 'destroy')->whereNumber('entry')->middleware(PermissionMiddleware::using('manage:financials'));
+        });
+
+        Route::post('ledger/generate-monthly', LedgerGenerationController::class)->middleware(PermissionMiddleware::using('manage:financials'));
+
+        Route::get('financial/summary', FinancialSummaryController::class)->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
+
+        Route::controller(StatementController::class)->prefix('statements')->group(function () {
+            Route::get('/', 'index')->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
+            Route::post('generate', 'generate')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::post('approve-batch', 'approveBatch')->middleware(PermissionMiddleware::using('approve:financials'));
+            Route::post('send', 'send')->middleware(PermissionMiddleware::using('approve:financials'));
+            Route::get('{statement}', 'show')->whereNumber('statement')->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
+            Route::get('{statement}/pdf-url', 'pdfUrl')->whereNumber('statement')->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
+            Route::post('{statement}/approve', 'approve')->whereNumber('statement')->middleware(PermissionMiddleware::using('approve:financials'));
+            Route::post('{statement}/reopen', 'reopen')->whereNumber('statement')->middleware(PermissionMiddleware::using('approve:financials'));
+        });
     });
 
-    Route::post('webhooks/beds24', Beds24WebhookController::class)
-        ->middleware('throttle:webhook')
-        ->name('webhooks.beds24');
+    Route::post('webhooks/beds24', Beds24WebhookController::class)->middleware('throttle:webhook')->name('webhooks.beds24');
 
     Broadcast::routes(['middleware' => ['auth:sanctum']]);
 });

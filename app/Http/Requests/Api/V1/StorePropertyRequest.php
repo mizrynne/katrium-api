@@ -18,7 +18,7 @@ class StorePropertyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['currency', 'country'] as $field) {
+        foreach (['currency', 'country', 'code'] as $field) {
             if (is_string($this->input($field))) {
                 $this->merge([$field => strtoupper(trim($this->input($field)))]);
             }
@@ -47,6 +47,8 @@ class StorePropertyRequest extends FormRequest
             'check_in_time'  => ['nullable', 'date_format:H:i'],
             'check_out_time' => ['nullable', 'date_format:H:i'],
             'is_active'     => ['sometimes', 'boolean'],
+            'code'      => ['nullable', 'string', 'regex:/^[A-Z0-9]{3,6}$/', Rule::unique('properties', 'code')],
+            'base_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
         ];
     }
 }

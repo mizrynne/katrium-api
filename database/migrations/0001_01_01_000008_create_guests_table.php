@@ -36,6 +36,12 @@ return new class extends Migration
             ON guests (phone) 
             WHERE phone IS NOT NULL;
         ');
+
+        DB::statement('
+            CREATE UNIQUE INDEX guests_mobile_unique
+            ON guests (mobile)
+            WHERE mobile IS NOT NULL;
+        ');
     }
 
     /**

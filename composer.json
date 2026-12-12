@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.4",
         "dedoc/scramble": "^0.13.50",
+        "dompdf/dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/horizon": "^5.48",
         "laravel/reverb": "^1.11",
@@ -15,8 +16,10 @@
         "laravel/socialite": "^5.31",
         "laravel/telescope": "^5.26",
         "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.35",
         "predis/predis": "^3.6",
         "rap2hpoutre/fast-excel": "^5.16",
+        "resend/resend-php": "^1.20",
         "spatie/laravel-pdf": "^2.13",
         "spatie/laravel-permission": "^8.3"
     },

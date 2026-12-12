@@ -25,7 +25,9 @@ return new class extends Migration
             $table->string('channel_confirmation_code')->nullable()->index();
             $table->decimal('commission_amount', 10, 2)->default(0);
             $table->dateTime('check_in'); 
-            $table->dateTime('check_out'); 
+            $table->dateTime('check_out');
+            $table->date('audit_month')->storedAs("date_trunc('month', check_out)::date");
+            $table->index(['unit_id', 'audit_month'], 'bookings_unit_audit_month_idx');
             $table->integer('num_adults')->default(1); 
             $table->integer('num_children')->default(0); 
             $table->enum('status', ['confirmed', 'pending', 'canceled', 'altered', 'noshow'])->default('confirmed');
@@ -37,6 +39,7 @@ return new class extends Migration
 
             $table->index(['unit_id', 'check_in', 'check_out'], 'bookings_gantt_lookup_idx');
             $table->index(['status', 'sync_status'], 'bookings_status_sync_status_idx');
+            $table->index('guest_id', 'bookings_guest_idx');
         });
 
         DB::statement(<<<'SQL'

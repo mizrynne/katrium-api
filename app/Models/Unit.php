@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\CodeGenerator;
 
 class Unit extends Model
 {
@@ -21,6 +22,7 @@ class Unit extends Model
         'max_children',
         'is_active',
         'partner_id',
+        'partner_share_percent',
     ];
 
     protected function casts(): array
@@ -34,7 +36,31 @@ class Unit extends Model
             'max_adults'   => 'integer',
             'max_children' => 'integer',
             'is_active'    => 'boolean',
+            'base_rate' => 'decimal:2',
+            'partner_share_percent' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Unit $unit): void {
+            $property = Property::query()->findOrFail($unit->property_id);
+
+            if (blank($unit->unit_number)) {
+                $unit->unit_number = CodeGenerator::uniqueUnitNumber($property->id, $unit->name);
+            }
+
+            $unit->code = "{$property->code}-{$unit->unit_number}";
+
+            if (blank($unit->owner_code)) {
+                $unit->owner_code = CodeGenerator::ownerCode($unit->partner_id ? User::query()->find($unit->partner_id) : null);
+            }
+        });
+    }
+
+    public function getDisplayCodeAttribute(): string
+    {
+        return "{$this->owner_code}-{$this->code}";
     }
 
     public function property(): BelongsTo

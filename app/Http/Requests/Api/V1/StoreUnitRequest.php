@@ -17,6 +17,18 @@ class StoreUnitRequest extends FormRequest
         return $this->user()?->can('manage:units') ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        foreach (['unit_number', 'owner_code'] as $field) {
+            $value = $this->input($field);
+
+            if (is_string($value)) {
+                $value = strtoupper(trim($value));
+                $this->merge([$field => $value === '' ? null : $value]);
+            }
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -35,6 +47,11 @@ class StoreUnitRequest extends FormRequest
             'max_children'   => ['nullable', 'integer', 'min:0'],
             'is_active'      => ['sometimes', 'boolean'],
             'partner_id'     => ['nullable', 'integer', new IsBusinessPartner()],
+            'unit_number'    => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\-]*$/',
+                                Rule::unique('units', 'unit_number')->where('property_id', $this->input('property_id'))],
+            'owner_code'     => ['nullable', 'string', 'regex:/^[A-Z0-9]{2,6}$/'],
+            'base_rate'      => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'partner_share_percent' => ['sometimes', 'numeric', 'between:0,100'],
         ];
     }
 }

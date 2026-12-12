@@ -59,7 +59,7 @@ class BookingController extends Controller
     {
         $this->authorizeVisibility($request, $booking);
 
-        return (new BookingResource($booking->load(['unit', 'guest'])))
+        return (new BookingResource($this->bookings->hydrate($booking)))
             ->additional(['success' => true]);
     }
 

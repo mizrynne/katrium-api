@@ -14,7 +14,9 @@ return new class extends Migration
         Schema::create('properties', function (Blueprint $table) {
             $table->id();
             $table->string('beds24_id')->nullable()->unique()->index();
+            $table->string('code', 6)->unique()->comment('Readable property ID, e.g. AZNP');
             $table->string('name');
+            $table->decimal('base_rate', 10, 2)->nullable()->comment('Default nightly rate for units without their own');
             $table->string('currency', 3)->default('PHP')->comment('ISO 4217 Currency Code');
             $table->string('timezone')->nullable()->comment('e.g., Asia/Manila');
             $table->string('address')->nullable();

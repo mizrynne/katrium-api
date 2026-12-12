@@ -203,6 +203,7 @@ return [
                 env('BEDS24_QUEUE_WEBHOOKS', 'webhooks'),
                 env('BEDS24_QUEUE_OUTBOUND', 'beds24-outbound'),
                 'default',
+                'statements',
             ],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',

@@ -1,0 +1,43 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\TransactionCategory;
+use Illuminate\Database\Seeder;
+
+class TransactionCategoriesSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // slug, name, type, treatment, statement_line, flags
+        $rows = [
+            ['room-rate',              'Room rental',                       'income',  'operating',        'rental',             ['is_system_locked' => true]],
+            ['extras',                 'Extras & add-ons',                  'income',  'operating',        'extras',             []],
+            ['parking-rental',         'Parking rentals',                   'income',  'operating',        'parking',            []],
+            ['forfeited-deposit',      'Forfeited deposit',                 'income',  'operating',        'forfeited_deposit',  ['is_system_locked' => true]],
+            ['cleaning-laundry',       'Cleaning and Laundry Fees',         'expense', 'operating',        'cleaning',           []],
+            ['ads-share',              'Ads Fee',                           'expense', 'operating',        'ads',                []],
+            ['guest-treats',           'Guest Treats and Amenities',        'expense', 'operating',        'treats',             []],
+            ['prorated-dues',          'Prorated Assoc Dues',               'expense', 'operating',        'dues',               ['is_system_locked' => true, 'owner_addback' => true]],
+            ['internet',               'Internet Fee',                      'expense', 'operating',        'internet',           []],
+            ['netflix',                'Netflix',                           'expense', 'operating',        'misc',               []],
+            ['electric',               'Electric Fee (SFELAPCO)',           'expense', 'operating',        'electric',           ['requires_monthly_entry' => true]],
+            ['water',                  'Water Bill',                        'expense', 'operating',        'water',              ['requires_monthly_entry' => true]],
+            ['misc',                   'Miscellaneous',                     'expense', 'operating',        'misc',               []],
+            ['association-dues-owner', 'Association dues paid for the owner', 'expense', 'owner_settlement', 'owner_dues',       []],
+            ['parking-dues-owner',     'Parking dues',                      'expense', 'owner_settlement', 'owner_parking_dues', []],
+            ['owner-deduction',        'Other deduction',                   'expense', 'owner_settlement', 'owner_other',        []],
+            ['owner-credit',           'Other credit',                      'income',  'owner_settlement', 'owner_other',        []],
+        ];
+
+        foreach ($rows as $i => [$slug, $name, $type, $treatment, $line, $flags]) {
+            TransactionCategory::query()->firstOrCreate(['slug' => $slug], [
+                'name' => $name,
+                'type' => $type,
+                'treatment' => $treatment,
+                'statement_line' => $line,
+                'sort_order' => ($i + 1) * 10,
+            ] + $flags);
+        }
+    }
+}
