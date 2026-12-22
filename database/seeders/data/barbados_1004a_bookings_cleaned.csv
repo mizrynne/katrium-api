@@ -1,0 +1,154 @@
+source_row,row_type,audit_month,check_in,check_out,nights,raw_nights,status,ota_source,raw_source,guest_full_name,raw_guest_label,payout_amount,endorsement_status,self_checkin_sent,raw_companions,special_notes,cleaning_flags
+R002,booking,2026-03-01,2026-03-07 15:00:00,2026-03-08 12:00:00,1,1,confirmed,airbnb,Airbnb,Palmer Kramer,Palmer Kramer,2232.38,Yes,,Palmer Kramer; Paulina Schmitt,,thin_space_dates
+R004+R005,booking,2026-03-01,2026-03-13 15:00:00,2026-03-14 12:00:00,1,1,confirmed,airbnb,Airbnb,Kylan McIntosh,Kylan McIntosh,1954.06,Yes,,,,stitched_continuation;thin_space_dates
+R006,canceled,2026-03-01,2026-03-14 15:00:00,2026-03-15 12:00:00,1,1,canceled,direct,Facebook,,Owner's guests,0.00,Yes,,,,non_person_guest_null
+R007,booking,2026-03-01,2026-03-20 21:00:00,2026-03-22 14:00:00,2,2,confirmed,airbnb,Airbnb,Gwen Hunter,Gwen Hunter,4865.69,Yes,,,"3 Hours extension, added 600 sa payout | Updated payout",baked_in_addon
+R008,booking,2026-03-01,2026-03-28 15:00:00,2026-03-29 12:00:00,1,1,confirmed,airbnb,Airbnb,Archer Chang,Archer Chang,2888.52,Yes,,,"WITH PET | WALA DAW PO RECORDS | Additional 200 sa payout, 1hr early checkin.",trimmed_guest;thin_space_dates;baked_in_addon;pet_stay
+R009,booking,2026-03-01,2026-03-29 21:00:00,2026-03-30 14:00:00,1,1,confirmed,direct,Facebook,Ophelia Riley,Ophelia Riley,2900.00,Sent to AZNE gc,,,"DP to reserve: 1450 PAID | Balance upon arrival: 1450 - Paid paid via gcash",
+MBS-MAR-GAP,mbs_reconciliation_gap,2026-03-01,2026-03-31 15:00:00,2026-04-01 12:00:00,1,1,confirmed,direct,Facebook,,Unlisted March 2026 FB Booking (MBS gap),2500.00,Reconciliation,,,"Placeholder for 1 missing March 2026 FB booking (1 night, ₱2,500.00) present in Monthly Balance Statement.csv but absent from Barbados 1004A.csv.",synthetic_mbs_gap
+R010,booking,2026-04-01,2026-04-02 14:00:00,2026-04-05 11:00:00,3,3,confirmed,airbnb,Airbnb,Amari Herman,Amari Herman,6196.56,Yes,,,PAID PARKING - PHP 900 | ADDITIONAL 2 TOWELS - PAID - PHP 100,trimmed_guest;off_payout_parking;off_payout_addon
+R011,booking,2026-04-01,2026-04-05 14:00:00,2026-04-06 11:00:00,1,1,confirmed,airbnb,Airbnb,Murphy Campbell,Murphy Campbell,2220.79,Yes,true,,,
+R012,booking,2026-04-01,2026-04-06 14:00:00,2026-04-07 11:00:00,1,1,confirmed,airbnb,Airbnb,Addison Long,Addison Long,2220.79,Sent to AZNE gc,false,1. Addison Long; 2. Jace Ponce,CHANGE DATE: APRIL 1-2 to APRIL 8-9 | New Dates: April 6-7,
+R013,booking,2026-04-01,2026-04-07 15:00:00,2026-04-08 12:00:00,1,1,confirmed,airbnb,Airbnb,Aileen McKinney,Aileen McKinney,2220.79,sent to unit gc,,,P300 for parking paid via gcash,off_payout_parking
+R014,booking,2026-04-01,2026-04-09 15:00:00,2026-04-10 12:00:00,1,1,confirmed,direct,Facebook,Romeo Odom,Romeo Odom,2800.00,Yes,,1. Romeo Odom; 2. Laylani Richard,"DP : Php 1,400 PAID | BALANCE: Php 1,400 - upon check-in",
+R015,booking,2026-04-01,2026-04-15 15:00:00,2026-04-16 12:00:00,1,1,confirmed,direct,Facebook,Ms. Leblanc,Ms. Leblanc - FB MESS,3000.00,Sent to AZNE gc,,1. Novalee Middleton - 09560000000; 2. Misael Suarez - 09580000000; 3. Jimena Donaldson ( 5 years Old ),"Dp: 1,500 Bal: 1,500 | With owned parking slot: barbados # 22 2nd floor - Paki include po sa gaf | FULLY PAID",stripped_channel_tag;owned_parking
+R016+R017,booking,2026-04-01,2026-04-17 15:00:00,2026-04-18 12:00:00,1,1,confirmed,airbnb,Airbnb,Canaan May,Canaan May,1816.83,Yes,,,,stitched_continuation;thin_space_dates
+R018,booking,2026-04-01,2026-04-18 14:00:00,2026-04-19 11:00:00,1,1,confirmed,direct,Facebook,Adriana Avery,Adriana Avery,3300.00,Sent to AZNE gc,,1. Adriana Avery; 2. Jakari Owen; 3. Mikayla Banks; 4. Martin Cervantes,DP to reserve: 1650 PAID | Balance upon arrival: 1650,
+R019,booking,2026-04-01,2026-04-19 15:00:00,2026-04-20 12:00:00,1,1,confirmed,airbnb,Airbnb,Aylin Valenzuela,Aylin Valenzuela,1797.50,Not Yet,,,,
+R020,booking,2026-04-01,2026-04-20 15:00:00,2026-04-22 12:00:00,2,2,confirmed,airbnb,Airbnb,Alaina Pacheco,Alaina Pacheco,3815.35,Not Yet,,,,
+R021,booking,2026-04-01,2026-04-22 15:00:00,2026-04-23 12:00:00,1,1,confirmed,airbnb,Airbnb,Erik Garcia,Erik Garcia,1971.46,Not Yet,,,,thin_space_dates
+R022,booking,2026-04-01,2026-04-23 15:00:00,2026-04-24 12:00:00,1,1,confirmed,airbnb,Airbnb,Amelia Blackwell,Amelia Blackwell,1797.50,sent to unit gc,,,P300 for parking paid via gcash,off_payout_parking
+R023,booking,2026-04-01,2026-04-24 15:00:00,2026-04-25 12:00:00,1,1,confirmed,airbnb,Airbnb,Marcellus Walters,Marcellus Walters,2048.77,Not Yet,,,,typo_paid_dates_apeil
+R024,booking,2026-04-01,2026-04-25 15:00:00,2026-04-27 12:00:00,2,2,confirmed,airbnb,Airbnb,Samara Alexander,Samara Alexander,3905.22,Not Yet,,09451230987; Samara Alexander; Kingston Larsen,,
+R025,booking,2026-04-01,2026-04-27 15:00:00,2026-04-29 12:00:00,2,2,confirmed,airbnb,Airbnb,Xiomara Carlson,Xiomara Carlson,3815.35,sent to unit gc,,,,returning_guest
+R026,booking,2026-04-01,2026-04-29 15:00:00,2026-05-01 12:00:00,2,2,confirmed,airbnb,Airbnb,Xiomara Carlson,Xiomara Carlson,3815.35,Yes,,,,returning_guest;cross_month_checkin_audit;thin_space_dates
+R028,canceled,2026-04-01,2026-04-27 15:00:00,2026-04-28 12:00:00,1,,canceled,airbnb,Airbnb,Paul Landry,Paul Landry,0.00,Not Yet,,,,blank_nights_in_source
+R029,booking,2026-05-01,2026-05-01 15:00:00,2026-05-03 12:00:00,2,2,confirmed,airbnb,Airbnb,Brynleigh Munoz,Brynleigh Munoz,3995.10,Sent to AZNE gc,,,,thin_space_dates
+R030,booking,2026-05-01,2026-05-03 15:00:00,2026-05-04 12:00:00,1,1,confirmed,direct,Facebook,Justin Archer,Justin Archer,3100.00,Sent to AZNE gc,true,1.Justin Archer; 2.Kadence Archer; 3.Kyree Archer,"Dp: 1,550 + 800 DECOR = 2,350 | Bal: 1,550 Paid via gcash | Main color; Rose Gold with number 10 - Paki add po ng balloons sa ceiling - Any balloon colors po na bagay sa rose gold kahit walang color brown",off_payout_addon
+R031,booking,2026-05-01,2026-05-07 15:00:00,2026-05-08 12:00:00,1,1,confirmed,airbnb,Airbnb,Aislinn Frederick,Aislinn Frederick,1729.86,sent to unit gc,true,Kase Boyd; Aislinn Frederick,,
+R032,booking,2026-05-01,2026-05-08 15:00:00,2026-05-09 12:00:00,1,1,confirmed,airbnb,Airbnb,Georgia Farley,Georgia Farley,2222.72,Not Yet,,,,
+R033,booking,2026-05-01,2026-05-09 15:00:00,2026-05-10 12:00:00,1,1,confirmed,airbnb,Airbnb,Graysen Marin,Graysen Marin,2222.77,sent to unit gc,,,,
+R034,booking,2026-05-01,2026-05-10 15:00:00,2026-05-11 12:00:00,1,1,confirmed,airbnb,Airbnb,Celia Ward,Celia Ward,2367.68,Sent to AZNE gc,,FF,,thin_space_dates
+R035,booking,2026-05-01,2026-05-11 15:00:00,2026-05-12 12:00:00,1,1,confirmed,airbnb,Airbnb,Jameson Allen,Jameson Allen,1729.86,Not Yet,,,,
+R036,booking,2026-05-01,2026-05-12 15:00:00,2026-05-13 12:00:00,1,1,confirmed,airbnb,Airbnb,Riley Berger,Riley Berger,1797.50,Not Yet,,,,
+R037,booking,2026-05-01,2026-05-13 15:00:00,2026-05-17 12:00:00,4,4,confirmed,airbnb,Airbnb,Byron Knight,Byron Knight,7433.55,Not Yet,,,,
+R038,booking,2026-05-01,2026-05-17 15:00:00,2026-05-20 12:00:00,3,3,confirmed,airbnb,Airbnb,Gracie G,Gracie G,7077.66,Not Yet,,,,partial_name
+R039,booking,2026-05-01,2026-05-21 15:00:00,2026-05-22 12:00:00,1,1,confirmed,airbnb,Airbnb,Tommy Joseph,Tommy Joseph,1797.50,sent to unit gc,,,,thin_space_dates
+R040,booking,2026-05-01,2026-05-22 15:00:00,2026-05-24 12:00:00,2,2,confirmed,airbnb,Airbnb,Gracelynn Beil,Gracelynn Beil,3933.25,Sent to AZNE gc,,FF,,thin_space_dates
+R041,booking,2026-05-01,2026-05-24 15:00:00,2026-05-25 12:00:00,1,1,confirmed,airbnb,Airbnb,Ariel Shelton,Ariel Shelton,1797.50,Not Yet,,,,thin_space_dates
+R042,booking,2026-05-01,2026-05-25 15:00:00,2026-05-26 12:00:00,1,1,confirmed,airbnb,Airbnb,Ephraim Sparks,Ephraim Sparks,2058.43,Not Yet,,,,thin_space_dates
+R043,booking,2026-05-01,2026-05-26 15:00:00,2026-05-28 12:00:00,2,2,confirmed,airbnb,Airbnb,Tadeo Parks,Tadeo Parks,3815.35,Not Yet,,,,returning_guest
+R044,booking,2026-05-01,2026-05-29 15:00:00,2026-05-31 12:00:00,2,2,confirmed,airbnb,Airbnb,Zander Weaver,Zander Weaver,4174.85,Not Yet,true,Request upon arrival ang IDS; Zander Weaver - 09777777777; Thea Burton,,
+R045,booking,2026-05-01,2026-05-31 15:00:00,2026-06-01 12:00:00,1,1,confirmed,airbnb,Airbnb,Marcellus Brewer,Marcellus Brewer,1797.50,Not Yet,,,,cross_month_checkin_audit;thin_space_dates
+R046,booking,2026-06-01,2026-06-01 15:00:00,2026-06-04 12:00:00,3,3,confirmed,airbnb,Airbnb,Aleah Blackwell,Aleah Blackwell,7077.91,Not Yet,,,,
+R048,booking,2026-06-01,2026-06-05 15:00:00,2026-06-06 12:00:00,1,1,confirmed,airbnb,Airbnb,Lennox Silva,Lennox Silva,1932.80,Not Yet,,,,fixed_checkout_date_from_jun5;thin_space_dates
+R049,booking,2026-06-01,2026-06-06 15:00:00,2026-06-07 12:00:00,1,1,confirmed,airbnb,Airbnb,Luka Marsh,Luka Marsh,2802.56,Sent to AZNE gc,,,From May 9-10 changed date to Jun 6 – 7 · 1 night | Updated payout,thin_space_dates
+R050,booking,2026-06-01,2026-06-07 15:00:00,2026-06-08 12:00:00,1,1,confirmed,airbnb,Airbnb,Adelina McConnell,Adelina McConnell,1797.50,sent to unit gc,,,,returning_guest
+R051,change_date,2026-06-01,2026-06-07 15:00:00,2026-06-08 12:00:00,1,,canceled,direct,Facebook,London Norman,London Norman FB MESS: June 7-8 KM Staycation AZN,0.00,Not Yet,,,"DP: Php1,650 | Bal: Php1,650",stripped_channel_tag;change_date_source;blank_nights_in_source
+R052,booking,2026-06-01,2026-06-09 15:00:00,2026-06-10 12:00:00,1,1,confirmed,direct,Facebook,London Norman,London Norman FB MESS: June 9-10 KM Staycation AZN,3800.00,Not Yet,,,Fully paid via gcash,stripped_channel_tag;returning_guest
+R053,booking,2026-06-01,2026-06-10 15:00:00,2026-06-12 12:00:00,2,2,confirmed,airbnb,Airbnb,Malani Arnold,Malani Arnold,3815.35,Sent to AZNE gc,true,1. Malani Arnold; 2. Abraham Buchanan,,
+R054,booking,2026-06-01,2026-06-12 15:00:00,2026-06-13 12:00:00,1,1,confirmed,airbnb,Airbnb,Vance Rhodes,Vance Rhodes,2029.44,Yes,,,,fixed_checkout_date_from_jun12;thin_space_dates
+R055,booking,2026-06-01,2026-06-13 15:00:00,2026-06-15 12:00:00,2,2,confirmed,airbnb,Airbnb,Amani Proctor,Amani Proctor,3995.10,Yes,,,,
+R056,booking,2026-06-01,2026-06-15 15:00:00,2026-06-17 12:00:00,2,2,confirmed,airbnb,Airbnb,Rowan Heath,Rowan Heath,3815.35,Yes,,,,
+R057,booking,2026-06-01,2026-06-18 15:00:00,2026-06-20 12:00:00,2,2,confirmed,airbnb,Airbnb,Gianna Vasquez,Gianna Vasquez,3995.10,Yes,,,,
+R058,booking,2026-06-01,2026-06-20 15:00:00,2026-06-22 12:00:00,2,2,confirmed,airbnb,Airbnb,Kristopher Lopez,Kristopher Lopez,3995.33,Sent to AZNE gc,,FF DETAILS,,
+R059,booking,2026-06-01,2026-06-23 15:00:00,2026-06-28 12:00:00,5,5,confirmed,airbnb,Airbnb,Maryam Stark,Maryam Stark,8852.39,Not Yet,,FF DETAILS,,
+R060,booking,2026-06-01,2026-06-28 15:00:00,2026-06-29 12:00:00,1,1,confirmed,airbnb,Airbnb,Tatum Buck,Tatum Buck,1797.50,Yes,,,,typo_time_3pmn
+R107,canceled,2026-06-01,2026-06-05 15:00:00,2026-06-07 12:00:00,2,,canceled,airbnb,Airbnb,Luciano Dejesus,Luciano Dejesus,0.00,Not Yet,,,,blank_nights_in_source
+R061,booking,2026-07-01,2026-07-01 15:00:00,2026-07-03 12:00:00,2,2,confirmed,airbnb,Airbnb,Jon Graham,Jon Graham,3415.26,Not Yet,,,P300 for parking paid via gcash | ALTERATION EXTEND 1 NIGHT | UPDATED PAYOUT,thin_space_dates;off_payout_parking
+R062,booking,2026-07-01,2026-07-03 15:00:00,2026-07-05 12:00:00,2,2,confirmed,airbnb,Airbnb,Alaia Shelton,Alaia Shelton,4174.85,Yes,,WITH GAF - ALREADY SENT TO GUESTS,WITH PARKING,thin_space_dates;unpriced_parking
+R063,booking,2026-07-01,2026-07-06 15:00:00,2026-07-07 12:00:00,1,1,confirmed,direct,Facebook,Leonel Richard,Leonel Richard,2800.00,Yes,,,"DP TO RESERVE: 1,400 + 300 = 1,700 PAID | BALANCE UPON CHECK-IN: 1,400 PAID",off_payout_parking
+R064,booking,2026-07-01,2026-07-07 15:00:00,2026-07-08 12:00:00,1,1,confirmed,airbnb,Airbnb,Davina Hutchinson,Davina Hutchinson,1797.50,sent to unit gc,,,,
+R065,booking,2026-07-01,2026-07-10 15:00:00,2026-07-11 12:00:00,1,1,confirmed,airbnb,Airbnb,Korbin Wade,Korbin Wade,0.00,Yes,,,,blank_payout_counted_in_mbs_ci_nights
+R066,booking,2026-07-01,2026-07-11 15:00:00,2026-07-12 12:00:00,1,1,confirmed,airbnb,Airbnb,Leroy Caldwell,Leroy Caldwell,2222.72,Not Yet,,IDS EMAIL ENDORSED,,thin_space_dates
+R067,booking,2026-07-01,2026-07-13 15:00:00,2026-07-15 12:00:00,2,2,confirmed,airbnb,Airbnb,Faye Hayden,Faye Hayden,3815.35,Yes,,,,
+R068,booking,2026-07-01,2026-07-16 15:00:00,2026-07-17 12:00:00,1,1,confirmed,airbnb,Airbnb,Aiden Arellano,Aiden Arellano,2087.42,sent to unit gc,,,,
+R069,booking,2026-07-01,2026-07-17 15:00:00,2026-07-19 12:00:00,2,2,confirmed,airbnb,Airbnb,Scarlett White,Scarlett White,4174.85,Not Yet,,,,
+R070,booking,2026-07-01,2026-07-20 15:00:00,2026-07-22 12:00:00,2,2,confirmed,airbnb,Airbnb,Tadeo Parks,Tadeo Parks,3815.35,Not Yet,,,,returning_guest
+R071,booking,2026-07-01,2026-07-23 15:00:00,2026-07-24 12:00:00,1,1,confirmed,airbnb,Airbnb,Tori Ware,Tori Ware,1797.50,Not Yet,,,,typo_time_aat;thin_space_dates
+R072,booking,2026-07-01,2026-07-24 15:00:00,2026-07-29 12:00:00,5,5,confirmed,airbnb,Airbnb,Jesus Reilly,Jesus Reilly,8852.22,Not Yet,,,,thin_space_dates
+R073,booking,2026-07-01,2026-07-30 15:00:00,2026-07-31 15:00:00,1,1,confirmed,airbnb,Airbnb,Jaliyah Hunt,Jaliyah Hunt,1797.50,Yes,,,,returning_guest;late_checkout_3pm
+R103,canceled,2026-07-01,2026-07-10 15:00:00,2026-07-23 12:00:00,13,,canceled,airbnb,Airbnb,Amara Hanson,Amara Hanson,0.00,Not Yet,,,,deduped_duplicate_R106;thin_space_dates;blank_nights_in_source
+R074,booking,2026-08-01,2026-08-01 15:00:00,2026-08-02 12:00:00,1,1,confirmed,airbnb,Airbnb,Tinsley Woods,Tinsley Woods,2029.44,Not Yet,,,,returning_guest;thin_space_dates
+R075,booking,2026-08-01,2026-08-02 15:00:00,2026-08-03 12:00:00,1,1,confirmed,airbnb,Airbnb,Adelina McConnell,Adelina McConnell,1797.50,sent to unit gc,,,P300 for parking paid via gcash,returning_guest;off_payout_parking
+R076,booking,2026-08-01,2026-08-07 15:00:00,2026-08-08 12:00:00,1,1,confirmed,airbnb,Airbnb,Adelina McConnell,Adelina McConnell,2222.72,Not Yet,,,P300 for parking paid via gcash,returning_guest;off_payout_parking
+R077,booking,2026-08-01,2026-08-08 15:00:00,2026-08-09 12:00:00,1,1,confirmed,direct,Fb Mess,Ms. Arian,Ms. Arian,2600.00,Not Yet,,,"Dp: 1,300 | Bal: 1,300 | fully paid",partial_name;mbs_lumped_into_airbnb
+R078,booking,2026-08-01,2026-08-13 15:00:00,2026-08-15 12:00:00,2,2,confirmed,airbnb,Airbnb,Jaliyah Hunt,Jaliyah Hunt,4574.94,Not Yet,,,,returning_guest;thin_space_dates
+R079,booking,2026-08-01,2026-08-15 15:00:00,2026-08-16 14:00:00,1,1,confirmed,airbnb,Airbnb,Maliyah Clarke,Maliyah Clarke,2332.80,Not Yet,,,P400 paid via gcash for 2 hours extend. Added to pay amount,thin_space_dates;baked_in_addon
+R080,booking,2026-08-01,2026-08-18 15:00:00,2026-08-19 14:00:00,1,1,confirmed,airbnb,Airbnb,Stetson Carlson,Stetson Carlson,1797.50,Not Yet,,,,typo_time_2opm;thin_space_dates
+R081,booking,2026-08-01,2026-08-19 15:00:00,2026-08-24 14:00:00,5,5,confirmed,airbnb,Airbnb,Kali Rosales,Kali Rosales,8852.26,Not Yet,,,,thin_space_dates
+R082,booking,2026-08-01,2026-08-26 15:00:00,2026-08-27 12:00:00,1,1,confirmed,airbnb,Airbnb,Wilder McKee,Wilder McKee,2458.43,Not Yet,,,"FORFEITED - Tuloy ang check-in, may Viber GC | Payment for 2 hours early check-in, Php 400 - Added to payout amount",returning_guest;baked_in_addon;forfeited_deposit_note
+R083,booking,2026-08-01,2026-08-27 22:00:00,2026-08-28 12:00:00,1,1,confirmed,airbnb,Airbnb,Miguel Vo,Miguel Vo,1797.50,Not Yet,,,,
+R084,change_date,2026-08-01,2026-08-28 15:00:00,2026-08-29 12:00:00,1,,canceled,airbnb,Airbnb,Ruby Ferguson,Ruby Ferguson,0.00,Not Yet,,,,change_date_source;blank_nights_in_source
+R085,booking,2026-08-01,2026-08-28 19:00:00,2026-08-29 12:00:00,1,1,confirmed,airbnb,Airbnb,Drake Kelly,Drake Kelly,1932.80,Not Yet,,,,
+R086,rebooking_hold,2026-08-01,2026-08-29 15:00:00,2026-08-30 12:00:00,0,,canceled,direct,Fb Mess,Norah Sparks,Ma'am Norah | Bar1004A - August 29-30 - FB MESS,500.00,Not Yet,,1. Milo Freeman; 2. Norah Sparks,rebooked - unit not available on chosen date | P300 for parking paid via gcash,moved_note_from_self_checkin;stripped_channel_tag;rebooked_hold_excluded_from_ci;mbs_lumped_into_airbnb;off_payout_parking
+R087,booking,2026-08-01,2026-08-30 15:00:00,2026-08-31 12:00:00,1,1,confirmed,airbnb,Airbnb,Kori Aguilar,Kori Aguilar,1797.50,Not Yet,,,,thin_space_dates
+R104,canceled,2026-08-01,2026-08-02 15:00:00,2026-08-03 12:00:00,1,1,canceled,airbnb,Airbnb,Khalil Levy,Khalil Levy,0.00,Not Yet,,,,
+R105,canceled,2026-08-01,2026-08-08 15:00:00,2026-08-09 12:00:00,1,1,canceled,airbnb,Airbnb,Flora Ramsey,Flora Ramsey,0.00,Not Yet,,,"New dates Aug 8 – 9, 2026 | Original: Aug 1 – 2, 2026",thin_space_dates
+R088,booking,2026-09-01,2026-08-31 15:00:00,2026-09-06 12:00:00,6,6,confirmed,airbnb,Airbnb,Artemis Walls,Artemis Walls,12447.23,Not Yet,,,,cross_month_checkout_audit;thin_space_dates
+R089,booking,2026-09-01,2026-09-10 15:00:00,2026-09-11 12:00:00,1,1,confirmed,direct,Facebook,Larry Silva,Larry Silva,2800.00,Not Yet,,,FULLY PAID,
+R090,booking,2026-09-01,2026-09-11 15:00:00,2026-09-12 12:00:00,1,1,confirmed,airbnb,Airbnb,Ruby Ferguson,Ruby Ferguson,2512.64,Not Yet,,,,returning_guest
+R091,booking,2026-09-01,2026-09-12 15:00:00,2026-09-13 12:00:00,1,1,confirmed,airbnb,Airbnb,Lucia Miranda,Lucia Miranda,2029.44,Not Yet,,,,typo_time_at_at
+R092,booking,2026-09-01,2026-09-13 15:00:00,2026-09-14 12:00:00,1,1,confirmed,airbnb,Airbnb,Rory Larson,Rory Larson,1884.48,Not Yet,,,,
+R093,booking,2026-09-01,2026-09-14 15:00:00,2026-09-15 12:00:00,1,1,confirmed,airbnb,Airbnb,Alayna Parks,Alayna Parks,1797.50,Not Yet,,,,
+R094,booking,2026-09-01,2026-09-15 15:00:00,2026-09-16 12:00:00,1,1,confirmed,airbnb,Airbnb,Gianni Montes,Gianni Montes,1797.84,sent to unit gc,,,,trimmed_guest;thin_space_dates
+R095,booking,2026-09-01,2026-09-18 15:00:00,2026-09-19 12:00:00,1,1,confirmed,airbnb,Airbnb,Kenzo Salgado,Kenzo Salgado,2126.08,Not Yet,,,Alter: Sep 19 – 20 to Sep 18 – 19,thin_space_dates
+R096,booking,2026-09-01,2026-09-19 15:00:00,2026-09-21 12:00:00,2,2,confirmed,airbnb,Airbnb,Alejandra Ballard,Alejandra Ballard,4395.58,Not Yet,,,ADDITIONAL 1 GUEST | UPDATED PAYOUT,
+R097,booking,2026-09-01,2026-09-23 15:00:00,2026-09-24 12:00:00,1,1,confirmed,airbnb,Airbnb,Zion Ballard,Zion Ballard,1797.86,Not Yet,,,,thin_space_dates
+R098,booking,2026-09-01,2026-09-24 15:00:00,2026-09-25 12:00:00,1,1,confirmed,airbnb,Airbnb,Tinsley Woods,Tinsley Woods,1884.81,Not Yet,,,,returning_guest
+R099,booking,2026-09-01,2026-09-25 15:00:00,2026-09-26 12:00:00,1,1,confirmed,airbnb,Airbnb,Chase Russo,Chase Russo,2223.26,Not Yet,,,P300 for parking paid via gcash,thin_space_dates;off_payout_parking
+R100,booking,2026-09-01,2026-09-26 15:00:00,2026-09-27 12:00:00,1,1,confirmed,airbnb,Airbnb,Roselyn Wallace,Roselyn Wallace,2223.14,Not Yet,,,,
+R101,booking,2026-09-01,2026-09-27 15:00:00,2026-09-28 12:00:00,1,1,confirmed,airbnb,Airbnb,Avalynn Terry,Avalynn Terry,1797.84,Not Yet,,,,thin_space_dates
+R108,canceled,2026-09-01,2026-09-07 15:00:00,2026-09-11 12:00:00,4,,canceled,airbnb,Airbnb,Logan Mosley,Logan Mosley,0.00,Not Yet,,,,blank_nights_in_source
+R109,booking,2026-10-01,2026-10-02 15:00:00,2026-10-04 12:00:00,2,2,confirmed,airbnb,Airbnb,Jianna Thomas,Jianna Thomas,4175.42,Not Yet,,,ADDED 1 NIGHT ADDED TO PAYOUT,thin_space_dates
+R110,booking,2026-10-01,2026-10-04 15:00:00,2026-10-05 14:00:00,1,1,confirmed,airbnb,Airbnb,Mathias Benjamin,Mathias Benjamin,1997.84,Not Yet,,,,thin_space_dates
+R111,booking,2026-10-01,2026-10-07 15:00:00,2026-10-08 12:00:00,1,1,confirmed,direct,Facebook,Kora Rodgers,Kora Rodgers,2800.00,Not Yet,,,Dp to reserve: 1400 | Balance upon arrival: 1400,
+R112,booking,2026-10-01,2026-10-08 15:00:00,2026-10-10 12:00:00,2,2,confirmed,airbnb,Airbnb,Memphis Logan,Memphis Logan,3995.58,Not Yet,,,,
+R113,booking,2026-10-01,2026-10-10 15:00:00,2026-10-11 12:00:00,1,1,confirmed,direct,Facebook,Julissa Delacruz,Julissa Delacruz,2900.00,Not Yet,,,Dp: 1500 | Balance upon arrival: 1400 - paid,
+R114,booking,2026-10-01,2026-10-15 15:00:00,2026-10-16 12:00:00,1,1,confirmed,airbnb,Airbnb,Wilder McKee,Wilder McKee,1797.84,Not Yet,,,,returning_guest;thin_space_dates
+R115,booking,2026-10-01,2026-10-16 15:00:00,2026-10-17 12:00:00,1,1,confirmed,airbnb,Airbnb,Zaniyah Knight,Zaniyah Knight,1991.33,Not Yet,,,,
+R116,booking,2026-10-01,2026-10-17 15:00:00,2026-10-18 12:00:00,1,1,confirmed,airbnb,Airbnb,Beckett Marquez,Beckett Marquez,2126.49,Not Yet,,,,returning_guest
+R117,booking,2026-10-01,2026-10-19 15:00:00,2026-10-24 12:00:00,5,5,confirmed,airbnb,Airbnb,Milani Hinton,Milani Hinton,8678.90,Not Yet,,,,thin_space_dates
+R118,booking,2026-10-01,2026-10-24 15:00:00,2026-10-27 12:00:00,2,2,confirmed,airbnb,Airbnb,Frankie Rodgers,Frankie Rodgers,5655.95,Not Yet,,,ALTERATION | UPDATED PAYOUT,span_3_marked_2_nights;thin_space_dates
+R119,booking,2026-10-01,2026-10-30 15:00:00,2026-10-31 12:00:00,1,1,confirmed,airbnb,Airbnb,Selah Maddox,Selah Maddox,1933.20,Not Yet,,,,
+R121,booking,2026-10-01,2026-10-31 15:00:00,2026-11-02 12:00:00,2,2,confirmed,direct,Facebook,Lyric Beasley,Lyric Beasley,5700.00,Not Yet,,,DP: 2800 - BAL: 2800 | FULLY PAID,cross_month_checkin_audit
+R122,canceled,2026-10-01,2026-10-17 15:00:00,2026-10-18 12:00:00,1,1,canceled,airbnb,Airbnb,Beckett Marquez,Beckett Marquez,0.00,Not Yet,,,,thin_space_dates
+R123,canceled,2026-11-01,2026-11-06 15:00:00,2026-11-10 12:00:00,4,,canceled,airbnb,Airbnb,Josue Orozco,Josue Orozco,0.00,Not Yet,,,,thin_space_dates;blank_nights_in_source
+R124,booking,2026-11-01,2026-11-02 15:00:00,2026-11-03 12:00:00,1,1,confirmed,airbnb,Airbnb,Kimora Reid,Kimora Reid,2597.84,Not Yet,,,,thin_space_dates;early_checkin_11am
+R125,booking,2026-11-01,2026-11-03 15:00:00,2026-11-04 12:00:00,1,1,confirmed,airbnb,Airbnb,Aries Vu,Aries Vu,2087.87,Not Yet,,,,thin_space_dates
+R126,booking,2026-11-01,2026-11-05 15:00:00,2026-11-06 12:00:00,1,1,confirmed,airbnb,Airbnb,Averi Dunlap,Averi Dunlap,1797.84,Yes,,,,typo_time_12pnm
+R127,booking,2026-11-01,2026-11-06 15:00:00,2026-11-08 12:00:00,2,2,confirmed,direct,Facebook,Angelo Lester,Angelo Lester,5800.00,Not Yet,,,DP: 2900 - BAL: 2900 | FULLY PAID,
+R128,booking,2026-11-01,2026-11-08 15:00:00,2026-11-09 12:00:00,1,1,confirmed,airbnb,Airbnb,Jaylah Barrett,Jaylah Barrett,1797.84,Not Yet,,,,thin_space_dates
+R129,booking,2026-11-01,2026-11-09 15:00:00,2026-11-10 12:00:00,1,1,confirmed,airbnb,Airbnb,Renata Patel,Renata Patel,1797.84,sent to unit gc,,,,
+R130,booking,2026-11-01,2026-11-12 15:00:00,2026-11-13 12:00:00,1,1,confirmed,airbnb,Airbnb,Parker Espinosa,Parker Espinosa,1971.79,Not Yet,,,,thin_space_dates
+R131,canceled,2026-11-01,2026-11-05 15:00:00,2026-11-09 12:00:00,4,,canceled,airbnb,Airbnb,Braylee Clarke,Braylee Clarke,0.00,Not Yet,,,,thin_space_dates;blank_nights_in_source
+R132,booking,2026-11-01,2026-11-13 15:00:00,2026-11-15 12:00:00,2,2,confirmed,airbnb,Airbnb,Stetson Brock,Stetson Brock,4175.42,Not Yet,,,,thin_space_dates
+R133,booking,2026-11-01,2026-11-15 15:00:00,2026-11-17 12:00:00,2,2,confirmed,airbnb,Airbnb,Jada McCarthy,Jada McCarthy,3815.74,Not Yet,,,,
+R134+R135,booking,2026-11-01,2026-11-17 15:00:00,2026-11-18 12:00:00,1,1,confirmed,airbnb,Airbnb,Devin Arnold,Devin Arnold,1797.84,Not Yet,,,,stitched_continuation;typo_time_3pmn
+R136,booking,2026-11-01,2026-11-18 15:00:00,2026-11-19 12:00:00,1,1,confirmed,airbnb,Airbnb,Chandler Gordon,Chandler Gordon,1797.84,Not Yet,,,,
+R137+R138,booking,2026-11-01,2026-11-20 15:00:00,2026-11-22 12:00:00,2,2,confirmed,direct,Facebook,Peyton Nash,Peyton Nash,5800.00,Not Yet,,,DP: 2900 - BAL: 2900,stitched_continuation
+R139,booking,2026-11-01,2026-11-22 15:00:00,2026-11-23 12:00:00,1,1,confirmed,airbnb,Airbnb,Erick Ross,Erick Ross,2058.75,Not Yet,,,,thin_space_dates
+R140,booking,2026-11-01,2026-11-25 15:00:00,2026-11-26 12:00:00,1,1,confirmed,airbnb,Airbnb,Cara Luna,Cara Luna,1797.84,Not Yet,,,,
+R141,booking,2026-11-01,2026-11-26 15:00:00,2026-11-29 12:00:00,3,3,confirmed,airbnb,Airbnb,Robin Clements,Robin Clements,5833.86,Not Yet,,,,
+R142,booking,2026-11-01,2026-11-29 15:00:00,2026-11-30 12:00:00,1,1,confirmed,airbnb,Airbnb,Finley Boyle,Finley Boyle,1884.81,Not Yet,,,,
+R143,booking,2026-11-01,2026-11-30 15:00:00,2026-12-01 12:00:00,1,1,confirmed,airbnb,Airbnb,Taylor Valenzuela,Taylor Valenzuela,1797.84,Not Yet,,,,returning_guest;cross_month_checkin_audit
+R144,booking,2026-12-01,2026-12-02 15:00:00,2026-12-03 12:00:00,1,1,confirmed,airbnb,Airbnb,Jamari Gallegos,Jamari Gallegos,1797.84,sent to unit gc,,,P300 for parking paid via gcash,returning_guest;off_payout_parking
+R145,booking,2026-12-01,2026-12-03 15:00:00,2026-12-08 12:00:00,4,4,confirmed,airbnb,Airbnb,Ari Corona,Ari Corona,8853.00,Not Yet,,,ALTERATION | UPDATED PAYOUT,returning_guest;span_5_marked_4_nights
+R146,booking,2026-12-01,2026-12-08 15:00:00,2026-12-10 12:00:00,2,2,confirmed,airbnb,Airbnb,Darian Petersen,Darian Petersen,4976.00,Not Yet,,,,returning_guest
+R147,booking,2026-12-01,2026-12-10 15:00:00,2026-12-12 12:00:00,2,2,confirmed,airbnb,Airbnb,Fernanda Fleming,Fernanda Fleming,4285.64,Not Yet,,,WITH PARKING,returning_guest;unpriced_parking
+R148,booking,2026-12-01,2026-12-12 15:00:00,2026-12-13 12:00:00,1,1,confirmed,airbnb,Airbnb,,,2513.06,Not Yet,,,,blank_guest_null
+R149,booking,2026-12-01,2026-12-13 15:00:00,2026-12-14 12:00:00,1,1,confirmed,airbnb,Airbnb,Fernando Conley,Fernando Conley,2159.70,Not Yet,,,P300 for parking paid via gcash | less 160 for senior discount | updated payout,off_payout_parking;baked_in_discount
+R150,booking,2026-12-01,2026-12-16 15:00:00,2026-12-20 12:00:00,4,4,confirmed,direct,Facebook,Fernanda Fleming,Fernanda Fleming,12400.00,Not Yet,,,"Dp: 6,000 | BALANCE: Php 6,000 + Php 400 for early check-in = Php 6,400 + Php 100 for 2 towels = Php 6,500",returning_guest;off_payout_addon
+R151,booking,2026-12-01,2026-12-20 15:00:00,2026-12-21 12:00:00,1,1,confirmed,airbnb,Airbnb,Darian Petersen,Darian Petersen,2058.77,Not Yet,,,,returning_guest;thin_space_dates
+R152,booking,2026-12-01,2026-12-21 15:00:00,2026-12-23 12:00:00,2,2,confirmed,airbnb,Airbnb,Ari Corona,Ari Corona,3815.74,Not Yet,,,,returning_guest;thin_space_dates
+R153+R154,booking,2026-12-01,2026-12-23 15:00:00,2026-12-24 12:00:00,1,1,confirmed,airbnb,Airbnb,Jamari Gallegos,Jamari Gallegos,2058.77,Not Yet,,,,stitched_continuation;returning_guest
+R155,booking,2026-12-01,2026-12-24 15:00:00,2026-12-25 12:00:00,1,1,confirmed,airbnb,Airbnb,Taylor Valenzuela,Taylor Valenzuela,2348.83,Not Yet,,,,returning_guest
+R156+R157,booking,2026-12-01,2026-12-25 15:00:00,2026-12-26 12:00:00,1,1,confirmed,direct,Facebook,Salem Cisneros,Salem Cisneros,3300.00,Not Yet,,,DP: 1650 - BAL: 1650,stitched_continuation
+R158+R159,booking,2026-12-01,2026-12-26 15:00:00,2026-12-27 12:00:00,1,1,confirmed,airbnb,Airbnb,Alden Espinosa,Alden Espinosa,2223.14,Not Yet,,,,stitched_continuation
+R160,canceled,2026-12-01,2026-12-26 15:00:00,2026-12-27 12:00:00,1,1,canceled,airbnb,Airbnb,Braylee Brown,Braylee Brown,0.00,Not Yet,,,,
+R161,booking,2026-12-01,2026-12-27 15:00:00,2026-12-29 12:00:00,2,2,confirmed,airbnb,Airbnb,Elijah Magana,Elijah Magana,3815.74,Not Yet,,,,typo_time_a12pm
+R162,booking,2026-12-01,2026-12-29 15:00:00,2026-12-31 12:00:00,2,2,confirmed,airbnb,Airbnb,Amaris Carrillo,Amaris Carrillo,3815.74,Not Yet,,,,typo_time_a12pm;thin_space_dates
+R163,booking,2026-12-01,2026-12-31 15:00:00,2027-01-01 12:00:00,1,1,confirmed,airbnb,Airbnb,Wade Arias,Wade Arias,2058.77,Not Yet,,,,cross_month_checkin_audit
+R102,canceled,2027-01-01,2027-01-10 15:00:00,2027-02-01 12:00:00,23,23,canceled,airbnb,Airbnb,Armani Fernandez,Armani Fernandez,0.00,Not Yet,false,,"Alteration: Jan 10 – Feb 1, 2027 | Original: Jan 18 – Feb 10, 2027 | Updated pay-out",span_22_marked_23_nights;thin_space_dates
+R164,booking,2027-01-01,2027-01-02 15:00:00,2027-01-03 12:00:00,1,1,confirmed,direct,,Cole Weiss,Cole Weiss,2900.00,Not Yet,,,DP: 1450 BAL: 1450,blank_source_mapped_direct
+R165,booking,2027-01-01,2027-01-06 15:00:00,2027-01-10 12:00:00,4,4,confirmed,airbnb,Airbnb,Teagan Ellis,Teagan Ellis,7434.27,Not Yet,,,,

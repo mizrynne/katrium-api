@@ -1,0 +1,32 @@
+audit_month,item_raw,item_clean,category_hint,quantity,unit_amount,amount,source
+2026-03-01,Netflix (MBS implied),Netflix Subscription,misc-netflix,1.00,200.00,200.00,mbs_implied
+2026-04-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-04-01,Zonrox,Zonrox,misc,1.00,60.00,60.00,expenses_csv
+2026-04-01,Trashbag x 2,Trashbag,misc,2.00,15.00,30.00,expenses_csv
+2026-04-01,Sponge,Sponge,misc,1.00,10.00,10.00,expenses_csv
+2026-05-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-05-01,Sponge,Sponge,misc,1.00,10.00,10.00,expenses_csv
+2026-05-01,Trashbag x 2,Trashbag,misc,2.00,15.00,30.00,expenses_csv
+2026-06-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-06-01,Sponge 4,Sponge,misc,4.00,10.00,40.00,expenses_csv
+2026-06-01,Trashbag x 2,Trashbag,misc,2.00,15.00,30.00,expenses_csv
+2026-07-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-07-01,Zonrox,Zonrox,misc,1.00,60.00,60.00,expenses_csv
+2026-07-01,Sponge x 2,Sponge,misc,2.00,10.00,20.00,expenses_csv
+2026-07-01,Trashbag x 3,Trashbag,misc,3.00,15.00,45.00,expenses_csv
+2026-08-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-08-01,Trashbagx 2,Trashbag,misc,2.00,15.00,30.00,expenses_csv
+2026-08-01,Sponge,Sponge,misc,1.00,10.00,10.00,expenses_csv
+2026-09-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-09-01,Trashbagx 2,Trashbag,misc,2.00,15.00,30.00,expenses_csv
+2026-09-01,Sponge x 3,Sponge,misc,3.00,10.00,30.00,expenses_csv
+2026-09-01,Zonrox,Zonrox,misc,1.00,80.00,80.00,expenses_csv
+2026-10-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-10-01,Bamboo diffuser,Bamboo diffuser,misc,1.00,150.00,150.00,expenses_csv
+2026-10-01,Room spray,Room spray,misc,1.00,150.00,150.00,expenses_csv
+2026-10-01,sponge x 3,Sponge,misc,3.00,10.00,30.00,expenses_csv
+2026-10-01,Trashbag x 2,Trashbag,misc,2.00,15.00,30.00,expenses_csv
+2026-11-01,Netflix,Netflix Subscription,misc-netflix,1.00,200.00,200.00,expenses_csv
+2026-11-01,sponge x 2,Sponge,misc,2.00,10.00,20.00,expenses_csv
+2026-11-01,Trashbag x 3,Trashbag,misc,3.00,15.00,45.00,expenses_csv
+2026-11-01,Zonrox,Zonrox,misc,1.00,80.00,80.00,expenses_csv

@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             TransactionCategoriesSeeder::class,
+            Barbados1004ASeeder::class,
         ]);
     }
 }
