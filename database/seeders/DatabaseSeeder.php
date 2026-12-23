@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             TransactionCategoriesSeeder::class,
             Barbados1004ASeeder::class,
+            Barbados1105ASeeder::class,
         ]);
     }
 }

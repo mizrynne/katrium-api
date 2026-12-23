@@ -170,9 +170,9 @@ class BookingService
                 $booking->sync_status = 'pending';
                 $booking->sync_error = null;
             }
+            $this->persist($booking);
 
             $this->ledger->syncBookingSafely($booking);
-            $this->persist($booking);
         });
 
         if ($booking->sync_status === 'pending') {
@@ -198,8 +198,8 @@ class BookingService
 
         DB::transaction(function () use ($booking) {
             $booking->fill(['status' => 'canceled', 'sync_status' => 'pending', 'sync_error' => null]);
-            $this->ledger->syncBookingSafely($booking);
             $this->persist($booking);
+            $this->ledger->syncBookingSafely($booking);
         });
 
         $this->dispatchPush($booking);
@@ -244,9 +244,9 @@ class BookingService
                 'last_synced_at' => now(),
                 'channel_data' => $n['channel_data'],
             ]);
+            $this->persist($existing);
 
             $this->ledger->syncBookingSafely($existing);
-            $this->persist($existing);
 
             BookingChanged::dispatch($existing, 'cancelled');
 

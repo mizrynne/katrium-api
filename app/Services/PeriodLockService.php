@@ -15,7 +15,7 @@ class PeriodLockService
         $status = UnitStatement::query()
             ->where('unit_id', $unitId)
             ->where('audit_month', $auditMonth)
-            ->lockForShare()
+            ->sharedLock()
             ->value('status');
 
         return in_array($status, UnitStatement::LOCKED_STATUSES, true);

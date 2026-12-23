@@ -13,7 +13,7 @@ class Booking extends Model
         'unit_id', 'guest_id', 'beds24_booking_id', 'api_reference', 'ota_source',
         'sync_status', 'sync_error', 'last_synced_at', 'channel_data', 'channel_confirmation_code',
         'commission_amount', 'check_in', 'check_out', 'num_adults', 'num_children',
-        'status', 'beds24_status', 'total_price', 'amount_paid', 'deposit',
+        'status', 'beds24_status', 'total_price', 'amount_paid', 'deposit', 'notes'
     ];
 
     protected function casts(): array

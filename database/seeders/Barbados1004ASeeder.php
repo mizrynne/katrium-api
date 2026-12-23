@@ -445,13 +445,50 @@ class Barbados1004ASeeder extends Seeder
     {
         $qty = (float) $attrs['quantity'];
         $unitAmount = (float) $attrs['unit_amount'];
-        $meta = array_merge($attrs['meta'] ?? [], ['seed_ref' => $attrs['seed_ref']]);
 
-        // Keep idempotent via JSONB seed_ref so re-running never duplicates ledger entries.
-        $existing = LedgerTransaction::query()
-            ->where('unit_id', $unit->id)
-            ->where('meta->seed_ref', $attrs['seed_ref'])
-            ->first();
+        $ym = $attrs['audit_month'] instanceof \DateTimeInterface
+            ? $attrs['audit_month']->format('Y-m')
+            : substr((string) $attrs['audit_month'], 0, 7);
+
+        $sourceKey = $attrs['source_key'] ?? match (true) {
+            in_array($attrs['origin'], ['booking', 'rule'], true) && $booking !== null
+                => sprintf('bk:%d:%d:%d:%s', $booking->id, $unit->id, $category->id, $ym),
+            $attrs['origin'] === 'rule' && $booking === null
+                => sprintf('mo:%d:%d:%s', $unit->id, $category->id, $ym),
+            default => null,
+        };
+
+        $ruleMeta = [];
+        if ($attrs['origin'] === 'rule') {
+            $rule = $this->resolveRuleForSeed($unit, $category->id);
+            if ($rule !== null) {
+                $rate = number_format($unitAmount, 2, '.', '');
+                $ruleMeta = $booking !== null
+                    ? [
+                        'rule_id' => $rule->id,
+                        'rule_type' => $rule->rule_type,
+                        'rate' => $rule->rule_type === 'percent_of_revenue' ? null : $rate,
+                        'percent' => $rule->percent !== null ? (string) $rule->percent : null,
+                        'label' => $rule->label,
+                    ]
+                    : [
+                        'rule_id' => $rule->id,
+                        'rule_type' => $rule->rule_type,
+                        'rate' => $rate,
+                        'label' => $rule->label,
+                    ];
+            }
+        }
+
+        $meta = array_merge($ruleMeta, $attrs['meta'] ?? [], ['seed_ref' => $attrs['seed_ref']]);
+
+        $existing = ($sourceKey !== null
+            ? LedgerTransaction::query()->where('source_key', $sourceKey)->first()
+            : null)
+            ?? LedgerTransaction::query()
+                ->where('unit_id', $unit->id)
+                ->where('meta->seed_ref', $attrs['seed_ref'])
+                ->first();
 
         $payload = [
             'unit_id' => $unit->id,
@@ -460,6 +497,7 @@ class Barbados1004ASeeder extends Seeder
             'type' => $category->type,
             'treatment' => $category->treatment,
             'origin' => $attrs['origin'],
+            'source_key' => $sourceKey,
             'description' => Str::limit($attrs['description'], 255, ''),
             'unit_amount' => $unitAmount,
             'quantity' => $qty,
@@ -477,6 +515,20 @@ class Barbados1004ASeeder extends Seeder
         } else {
             LedgerTransaction::create($payload);
         }
+    }
+
+    private function resolveRuleForSeed(Unit $unit, int $categoryId): ?FinancialRule
+    {
+        return FinancialRule::query()
+            ->where('category_id', $categoryId)
+            ->where(function ($q) use ($unit) {
+                $q->where(fn ($sub) => $sub->where('scope', 'unit')->where('unit_id', $unit->id))
+                    ->orWhere(fn ($sub) => $sub->where('scope', 'property')->where('property_id', $unit->property_id));
+            })
+            ->orderByDesc('is_active')
+            ->orderByRaw("CASE scope WHEN 'unit' THEN 1 WHEN 'property' THEN 2 ELSE 3 END")
+            ->orderBy('id')
+            ->first();
     }
 
     /**
@@ -508,6 +560,7 @@ class Barbados1004ASeeder extends Seeder
             [
                 'country' => 'PH',
                 'tag' => 'regular',
+                'total_stays' => +1,
             ]
         );
 

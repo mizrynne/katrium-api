@@ -34,7 +34,8 @@ return new class extends Migration
             $table->tinyInteger('beds24_status')->nullable(); 
             $table->decimal('total_price', 10, 2);
             $table->decimal('amount_paid', 10, 2)->default(0); 
-            $table->decimal('deposit', 10, 2)->default(0); 
+            $table->decimal('deposit', 10, 2)->default(0);
+            $table->string('notes')->nullable();
             $table->timestamps();
 
             $table->index(['unit_id', 'check_in', 'check_out'], 'bookings_gantt_lookup_idx');
