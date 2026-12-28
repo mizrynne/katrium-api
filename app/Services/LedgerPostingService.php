@@ -56,6 +56,7 @@ class LedgerPostingService
 
             $all = LedgerTransaction::query()
                 ->where('booking_id', $b->id)
+                ->whereNull('parking_slot_id')
                 ->whereIn('origin', ['booking', 'rule', 'adjustment'])
                 ->get();
 
@@ -107,6 +108,11 @@ class LedgerPostingService
                 $this->refreshCap($unitId, $month, $categoryId);
             }
         });
+    }
+
+    private function isManualSource(string $otaSource): bool
+    {
+        return in_array($otaSource, config('beds24.manual_ota_sources', ['direct']), true);
     }
 
     /**
@@ -535,7 +541,7 @@ class LedgerPostingService
             }
         }
 
-        if ($b->ota_source === 'direct' && in_array($b->status, self::RETAINING, true)) {
+        if ($this->isManualSource($b->ota_source) && in_array($b->status, self::RETAINING, true)) {
             $retained = min(Money::cents($b->amount_paid), Money::cents($b->deposit));
             $category = $this->category('forfeited-deposit');
             $prior = $existing->where('category_id', $category->id)->sortBy('id')->last();
@@ -698,7 +704,7 @@ class LedgerPostingService
     /** The pet portion of a direct booking's total, from its stored quote (never more than the total). */
     private function petFeeCents(Booking $b, int $price): int
     {
-        if ($b->ota_source !== 'direct' || ! is_array($b->price_breakdown)) {
+        if (! $this->isManualSource($b->ota_source) || ! is_array($b->price_breakdown)) {
             return 0;
         }
 

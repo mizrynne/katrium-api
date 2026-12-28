@@ -48,6 +48,9 @@ trait GuestFieldRules
             'mobile' => ['nullable', 'string', 'max:32', $validUniquePhone],
             'country' => ['nullable', 'alpha', 'size:2'],
             'tag' => ['sometimes', Rule::enum(GuestTag::class)],
+            'is_blacklisted' => ['sometimes', 'boolean'],
+            'blacklist_reason' => ['nullable', 'string', 'max:255'],
+            'blacklisted_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:255'],
         ];
 

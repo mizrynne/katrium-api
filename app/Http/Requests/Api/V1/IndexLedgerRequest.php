@@ -29,6 +29,7 @@ class IndexLedgerRequest extends FormRequest
             'audit_month' => ['sometimes', AuditMonth::rule()],
             'category_id' => ['sometimes', 'integer', 'min:1'],
             'booking_id' => ['sometimes', 'integer', 'min:1'],
+            'parking_slot_id' => ['sometimes', 'integer', 'min:1'],
             'type' => ['sometimes', Rule::in(TransactionCategory::TYPES)],
             'treatment' => ['sometimes', Rule::in(TransactionCategory::TREATMENTS)],
             'origin' => ['sometimes', Rule::in(['manual', 'booking', 'rule', 'adjustment'])],

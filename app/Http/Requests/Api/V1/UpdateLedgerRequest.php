@@ -27,13 +27,18 @@ class UpdateLedgerRequest extends FormRequest
             'unit_id' => ['prohibited'],
             'category_id' => ['prohibited'],
             'booking_id' => ['prohibited'],
+            'property_id' => ['prohibited'],
+            'parking_slot_id' => ['prohibited'],
             'adjusts_audit_month' => ['prohibited'],
             'description' => ['sometimes', 'nullable', 'string', 'max:255'],
             'unit_amount' => ['sometimes', 'numeric', 'decimal:0,2', 'between:-99999999.99,99999999.99'],
             'quantity' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999.99'],
             'transaction_date' => ['sometimes', 'date_format:Y-m-d'],
             'audit_month' => ['sometimes', AuditMonth::rule()],
-            'channel' => ['sometimes', 'nullable', 'string', Rule::in(config('beds24.manual_ota_sources'))],
+            'channel' => [
+                'sometimes', 'nullable', 'string',
+                Rule::in(array_values(array_diff(array_keys(config('statements.channels', [])), ['unassigned']))),
+            ],
             'treatment' => ['sometimes', Rule::in(TransactionCategory::TREATMENTS)],
         ];
     }
@@ -66,9 +71,8 @@ class UpdateLedgerRequest extends FormRequest
             }
 
             if ($this->has('treatment') && ! $validator->errors()->has('treatment')
-                && $this->input('treatment') !== $entry->treatment
-                && ! in_array($entry->origin, ['manual', 'adjustment'], true)) {
-                $validator->errors()->add('treatment', 'Treatment can only be overridden on manual or adjustment rows.');
+                && $entry->unit_id === null && $this->input('treatment') === 'owner_settlement') {
+                $validator->errors()->add('treatment', 'Standalone rows without a unit cannot use owner_settlement treatment.');
             }
         }];
     }

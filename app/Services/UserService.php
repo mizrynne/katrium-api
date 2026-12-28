@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\GuestViolation;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -14,16 +14,24 @@ class UserService
 {
     private const ACCESS_RELATIONS = ['roles.permissions', 'permissions'];
 
-    public function paginate(?string $search, int $perPage): LengthAwarePaginator
+    public function paginate(?string $search, int $perPage, ?string $role = null, mixed $isActive = null): LengthAwarePaginator
     {
+        $hasActiveFilter = $isActive !== null && $isActive !== '';
+        $activeBool = $hasActiveFilter
+            ? filter_var($isActive, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            : null;
+
         return User::query()
             ->with(self::ACCESS_RELATIONS)
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'ilike', "%{$search}%")
-                      ->orWhere('email', 'ilike', "%{$search}%");
+            ->when(filled($search), function (Builder $query) use ($search) {
+                $like = '%'.addcslashes((string) $search, '%_\\').'%';
+                $query->where(function (Builder $q) use ($like) {
+                    $q->where('name', 'ilike', $like)
+                        ->orWhere('email', 'ilike', $like);
                 });
             })
+            ->when(filled($role), fn (Builder $query) => $query->role($role))
+            ->when($activeBool !== null, fn (Builder $query) => $query->where('is_active', $activeBool))
             ->orderBy('name')
             ->paginate($perPage);
     }
@@ -32,9 +40,9 @@ class UserService
     {
         return DB::transaction(function () use ($data) {
             $user = User::create([
-                'name'  => $data['name'],
-                'email' => $data['email'],
-                'is_active' => false,
+                'name'       => $data['name'],
+                'email'      => $data['email'],
+                'is_active'  => false,
             ]);
 
             $user->assignRole($data['role']);
@@ -67,7 +75,7 @@ class UserService
             $role           = $data['role'] ?? null;
             $syncPermission = array_key_exists('permissions', $data);
             $permissions    = $data['permissions'] ?? [];
-            unset($data['role'], $data['permissions']);
+            unset($data['role'], $data['permissions'], $data['is_active']);
 
             if ($data !== []) {
                 $user->update($data);
@@ -80,7 +88,7 @@ class UserService
             if ($syncPermission) {
                 $user->syncPermissions($permissions);
             }
-            
+
             return $user->fresh(self::ACCESS_RELATIONS);
         });
     }

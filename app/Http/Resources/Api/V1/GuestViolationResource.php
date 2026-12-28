@@ -21,14 +21,14 @@ class GuestViolationResource extends JsonResource
             'id' => $this->id,
             'guest_id' => $this->guest_id,
             'unit_id' => $this->unit_id,
-            'unit' => $this->whenLoaded('unit', fn () => [
+            'unit' => $this->whenLoaded('unit', fn () => $this->unit ? [
                 'id' => $this->unit->id,
                 'name' => $this->unit->name,
-            ]),
-            'recorded_by' => $this->whenLoaded('recordedBy', fn () => [
+            ] : null),
+            'recorded_by' => $this->whenLoaded('recordedBy', fn () => $this->recordedBy ? [
                 'id' => $this->recordedBy->id,
                 'name' => $this->recordedBy->name,
-            ]),
+            ] : null),
             'severity' => $this->severity->value,
             'reason' => $this->reason,
             'notes' => $this->notes,

@@ -16,12 +16,26 @@ class LedgerTransactionResource extends JsonResource
         return [
             'id' => $this->id,
             'unit_id' => $this->unit_id,
-            'unit' => $this->whenLoaded('unit', fn () => [
+            'unit' => $this->whenLoaded('unit', fn () => $this->unit ? [
                 'id' => $this->unit->id,
                 'code' => $this->unit->code,
                 'display_code' => $this->unit->display_code,
                 'name' => $this->unit->name,
-            ]),
+            ] : null),
+            'parking_slot_id' => $this->parking_slot_id,
+            'parking_slot' => $this->whenLoaded('parkingSlot', fn () => $this->parkingSlot ? [
+                'id' => $this->parkingSlot->id,
+                'code' => $this->parkingSlot->code,
+                'label' => $this->parkingSlot->label,
+                'property_id' => $this->parkingSlot->property_id,
+                'unit_id' => $this->parkingSlot->unit_id,
+            ] : null),
+            'property_id' => $this->property_id,
+            'property' => $this->whenLoaded('property', fn () => $this->property ? [
+                'id' => $this->property->id,
+                'code' => $this->property->code,
+                'name' => $this->property->name,
+            ] : null),
             'booking_id' => $this->booking_id,
             'category_id' => $this->category_id,
             'category' => $this->whenLoaded('category', fn () => [

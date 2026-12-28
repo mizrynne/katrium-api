@@ -35,11 +35,18 @@ class UpdateTransactionCategoryRequest extends FormRequest
             /** @var TransactionCategory $category */
             $category = $this->route('category');
             $addback = $this->has('owner_addback') ? $this->boolean('owner_addback') : $category->owner_addback;
+            $requiresMonthlyEntry = $this->has('requires_monthly_entry')
+                ? $this->boolean('requires_monthly_entry')
+                : $category->requires_monthly_entry;
             $type = $this->input('type', $category->type);
             $treatment = $this->input('treatment', $category->treatment);
 
             if ($addback && ($type !== 'expense' || $treatment !== 'operating')) {
                 $validator->errors()->add('owner_addback', 'owner_addback applies to operating expense categories only.');
+            }
+
+            if ($requiresMonthlyEntry && $treatment === 'management_only') {
+                $validator->errors()->add('requires_monthly_entry', 'requires_monthly_entry cannot be enabled for management_only categories.');
             }
         }];
     }

@@ -66,7 +66,10 @@ class StoreBookingRequest extends FormRequest
             'num_children' => ['sometimes', 'integer', 'min:0', 'max:99'],
  
             /** Required for channel bookings. Direct bookings are priced from the unit's rates when omitted. */
-            'total_price' => [Rule::requiredIf(fn () => ($this->input('ota_source') ?? 'direct') !== 'direct'), 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'total_price' => [
+                Rule::requiredIf(fn () => ! in_array($this->input('ota_source') ?? 'direct', config('beds24.manual_ota_sources', ['direct']), true)),
+                'nullable', 'numeric', 'min:0', 'max:99999999.99',
+            ],
             'amount_paid' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
             'deposit' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
         ] + $this->detailRules();

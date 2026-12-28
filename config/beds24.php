@@ -37,8 +37,7 @@ return [
 
     // Values accepted by StoreBookingRequest. Inbound channels are stored as received.
     'manual_ota_sources' => [
-        'direct', 'airbnb', 'booking', 'agoda', 'expedia', 'trip',
-        'traveloka', 'vrbo', 'tiket', 'hometogo', 'ota',
+        'direct', 'facebook', 'walk_in',
     ],
 
     'channel_aliases' => [

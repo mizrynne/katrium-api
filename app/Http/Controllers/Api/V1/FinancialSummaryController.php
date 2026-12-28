@@ -21,13 +21,17 @@ class FinancialSummaryController extends Controller
      * `partner_share` and `remittance` = `null`. Staff also get `missing_required_categories` (e.g. electric, water).
      * Partners only receive their own units for months whose statement is approved or sent.
      * `totals` is returned beside `data` and must be used instead of re-summing floats.
+     * `management_only` rows are excluded
      */
     public function __invoke(IndexFinancialSummaryRequest $request): AnonymousResourceCollection
     {
         $month = AuditMonth::normalize($request->validated('audit_month'));
         $result = $this->summary->forMonth($request->user(), $month, $request->validated());
-
-        return UnitFinancialSummaryResource::collection($result['units'])
-            ->additional(['audit_month' => $month, 'totals' => $result['totals']]);
+        $additional = ['audit_month' => $month, 'totals' => $result['totals']];
+        if ($result['km_direct'] !== null) {
+            $additional['km_direct'] = $result['km_direct'];
+        }
+        
+        return UnitFinancialSummaryResource::collection($result['units'])->additional($additional);
     }
 }

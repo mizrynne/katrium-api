@@ -37,6 +37,11 @@ final class ContactNormalizer
         }
 
         $raw = trim($raw);
+
+        if ($raw === '' || ! preg_match('/^\+?[\d\s\-().]+$/', $raw)) {
+            return null;
+        }
+
         $digits = preg_replace('/\D+/', '', $raw) ?? '';
 
         // Reject junk before any country code is prepended ("12345" is not a phone number).
@@ -65,8 +70,10 @@ final class ContactNormalizer
             $e164 = $code.substr($e164, strlen($code) + 1);
         }
 
-        $length = strlen($e164);
+        if (! preg_match('/^[1-9]\d{6,14}$/', $e164)) {
+            return null;
+        }
 
-        return ($length < 7 || $length > 15) ? null : '+'.$e164;
+        return '+'.$e164;
     }
 }

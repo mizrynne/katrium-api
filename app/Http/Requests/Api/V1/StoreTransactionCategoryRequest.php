@@ -32,9 +32,15 @@ class StoreTransactionCategoryRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
+            $treatment = $this->input('treatment', 'operating');
+
             if ($this->boolean('owner_addback')
-                && ($this->input('type') !== 'expense' || $this->input('treatment', 'operating') !== 'operating')) {
+                && ($this->input('type') !== 'expense' || $treatment !== 'operating')) {
                 $validator->errors()->add('owner_addback', 'owner_addback applies to operating expense categories only.');
+            }
+
+            if ($this->boolean('requires_monthly_entry') && $treatment === 'management_only') {
+                $validator->errors()->add('requires_monthly_entry', 'requires_monthly_entry cannot be enabled for management_only categories.');
             }
         }];
     }

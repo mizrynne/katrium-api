@@ -13,6 +13,7 @@ class LedgerTransaction extends Model
         'unit_id', 'booking_id', 'category_id', 'type', 'treatment', 'origin', 'source_key',
         'description', 'unit_amount', 'quantity', 'amount', 'transaction_date', 'audit_month',
         'adjusts_audit_month', 'is_overridden', 'voided_at', 'void_reason', 'meta', 'channel', 'created_by',
+        'property_id', 'parking_slot_id',
     ];
 
     protected function casts(): array
@@ -43,6 +44,11 @@ class LedgerTransaction extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(TransactionCategory::class, 'category_id');
+    }
+
+    public function property(): BelongsTo
+    {
+        return $this->belongsTo(Property::class);
     }
 
     public function scopeActive(Builder $query): Builder

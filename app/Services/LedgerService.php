@@ -7,6 +7,8 @@ use App\Models\Booking;
 use App\Models\LedgerTransaction;
 use App\Models\TransactionCategory;
 use App\Models\User;
+use App\Models\ParkingSlot;
+use App\Models\Unit;
 use App\Support\AuditMonth;
 use App\Support\Money;
 use App\Support\PartnerScope;
@@ -18,6 +20,8 @@ class LedgerService
 {
     private const WITH = [
         'unit:id,code,owner_code,name',
+        'parkingSlot:id,code,label,property_id,unit_id',
+        'property:id,code,name',
         'category:id,slug,name,statement_line,type,treatment',
     ];
 
@@ -33,7 +37,11 @@ class LedgerService
             ->visibleTo($actor)
             ->when(! ($internal && ($filters['include_voided'] ?? false)), fn ($q) => $q->active())
             ->when(isset($filters['unit_id']), fn ($q) => $q->where('unit_id', $filters['unit_id']))
-            ->when(isset($filters['property_id']), fn ($q) => $q->whereHas('unit', fn ($u) => $u->where('property_id', $filters['property_id'])))
+            ->when(isset($filters['parking_slot_id']), fn ($q) => $q->where('parking_slot_id', $filters['parking_slot_id']))
+            ->when(isset($filters['property_id']), fn ($q) => $q->where(function ($w) use ($filters) {
+                $w->where('property_id', $filters['property_id'])
+                    ->orWhereHas('unit', fn ($u) => $u->where('property_id', $filters['property_id']));
+            }))
             ->when(isset($filters['audit_month']), fn ($q) => $q->where('audit_month', AuditMonth::normalize($filters['audit_month'])))
             ->when(isset($filters['category_id']), fn ($q) => $q->where('category_id', $filters['category_id']))
             ->when(isset($filters['booking_id']), fn ($q) => $q->where('booking_id', $filters['booking_id']))
@@ -65,6 +73,14 @@ class LedgerService
                 ->whereIn('id', collect($rows)->pluck('category_id')->unique())->get()->keyBy('id');
             $bookings = Booking::query()
                 ->whereIn('id', collect($rows)->pluck('booking_id')->filter()->unique())->get()->keyBy('id');
+            $slots = ParkingSlot::query()
+                ->whereIn('id', collect($rows)->pluck('parking_slot_id')->filter()->unique())->get()->keyBy('id');
+
+            $unitIds = collect($rows)->pluck('unit_id')
+                ->merge($slots->pluck('unit_id'))
+                ->filter()
+                ->unique();
+            $units = Unit::query()->whereIn('id', $unitIds)->get()->keyBy('id');
 
             $ids = [];
             $checked = [];
@@ -72,19 +88,42 @@ class LedgerService
             foreach ($rows as $row) {
                 $category = $categories[$row['category_id']];
                 $booking = filled($row['booking_id'] ?? null) ? $bookings[$row['booking_id']] : null;
+                $slot = filled($row['parking_slot_id'] ?? null) ? $slots[$row['parking_slot_id']] : null;
+
+                // Always route parking-linked rows to the slot's owner unit (or null for standalone KM slots).
+                $unitId = $slot !== null
+                    ? ($slot->unit_id === null ? null : (int) $slot->unit_id)
+                    : (filled($row['unit_id'] ?? null) ? (int) $row['unit_id'] : null);
+
+                if ($unitId === null && $slot === null) {
+                    throw new LedgerRuleException('Either unit_id or parking_slot_id is required.', 'missing_target');
+                }
+
+                $propertyId = $slot !== null
+                    ? (int) $slot->property_id
+                    : (int) $units[$unitId]->property_id;
+
+                $treatment = filled($row['treatment'] ?? null) ? $row['treatment'] : $category->treatment;
+                if ($unitId === null && $treatment === 'owner_settlement') {
+                    throw new LedgerRuleException(
+                        'Standalone rows without a unit cannot use owner_settlement treatment.',
+                        'invalid_treatment',
+                    );
+                }
+
                 $isAdjustment = filled($row['adjusts_audit_month'] ?? null);
                 $transactionDate = (string) $row['transaction_date'];
 
                 $auditMonth = AuditMonth::normalize(
                     $row['audit_month']
                         ?? ($isAdjustment
-                            ? $this->locks->earliestOpenAfter((int) $row['unit_id'], AuditMonth::normalize($row['adjusts_audit_month']))
+                            ? $this->locks->earliestOpenAfter($unitId, AuditMonth::normalize($row['adjusts_audit_month']))
                             : $transactionDate)
                 );
 
-                $key = $row['unit_id'].'|'.$auditMonth;
+                $key = ($unitId ?? 'standalone').'|'.$auditMonth;
                 if (! isset($checked[$key])) {
-                    $this->locks->assertOpen((int) $row['unit_id'], $auditMonth);
+                    $this->locks->assertOpen($unitId, $auditMonth);
                     $checked[$key] = true;
                 }
 
@@ -92,11 +131,13 @@ class LedgerService
                 $qtyCents = Money::cents($row['quantity'] ?? 1);
 
                 $ids[] = LedgerTransaction::query()->create([
-                    'unit_id' => $row['unit_id'],
+                    'unit_id' => $unitId,
+                    'parking_slot_id' => $slot?->id,
+                    'property_id' => $propertyId,
                     'booking_id' => $booking?->id,
                     'category_id' => $category->id,
                     'type' => $category->type,
-                    'treatment' => filled($row['treatment'] ?? null) ? $row['treatment'] : $category->treatment,
+                    'treatment' => $treatment,
                     'origin' => $isAdjustment ? 'adjustment' : 'manual',
                     'description' => filled($row['description'] ?? null) ? trim($row['description']) : null,
                     'unit_amount' => Money::format($unitCents),
@@ -147,10 +188,14 @@ class LedgerService
                 'audit_month' => $newMonth,
             ]);
 
-            foreach (['description', 'transaction_date', 'channel', 'treatment'] as $field) {
+            foreach (['description', 'transaction_date', 'channel'] as $field) {
                 if (array_key_exists($field, $data)) {
                     $row->{$field} = is_string($data[$field]) && trim($data[$field]) === '' ? null : $data[$field];
                 }
+            }
+
+            if (filled($data['treatment'] ?? null)) {
+                $row->treatment = $data['treatment'];
             }
 
             $row->save();

@@ -19,6 +19,8 @@ use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\FinancialSummaryController;
 use App\Http\Controllers\Api\V1\LedgerGenerationController;
 use App\Http\Controllers\Api\V1\StatementController;
+use App\Http\Controllers\Api\V1\ParkingRentalController;
+use App\Http\Controllers\Api\V1\ParkingSlotController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth/google')->middleware('throttle:auth')->group(function () {
@@ -111,6 +113,23 @@ Route::prefix('v1')->group(function () {
             Route::get('{statement}/pdf-url', 'pdfUrl')->whereNumber('statement')->middleware(PermissionMiddleware::using('view:financials|manage:financials'));
             Route::post('{statement}/approve', 'approve')->whereNumber('statement')->middleware(PermissionMiddleware::using('approve:financials'));
             Route::post('{statement}/reopen', 'reopen')->whereNumber('statement')->middleware(PermissionMiddleware::using('approve:financials'));
+        });
+
+        Route::controller(ParkingSlotController::class)->prefix('parking-slots')->group(function (): void {
+            Route::get('/', 'index')->middleware(PermissionMiddleware::using('view:units|view:bookings|manage:bookings|view:financials|manage:financials'));
+            Route::post('/', 'store')->middleware(PermissionMiddleware::using('manage:units'));
+            Route::post('generate-dues', 'generateDues')->middleware(PermissionMiddleware::using('manage:financials'));
+            Route::get('{parkingSlot}', 'show')->whereNumber('parkingSlot')->middleware(PermissionMiddleware::using('view:units|view:bookings|manage:bookings|view:financials|manage:financials'));
+            Route::match(['put', 'patch'], '{parkingSlot}', 'update')->whereNumber('parkingSlot')->middleware(PermissionMiddleware::using('manage:units'));
+            Route::delete('{parkingSlot}', 'destroy')->whereNumber('parkingSlot')->middleware(PermissionMiddleware::using('manage:units'));
+        });
+
+        Route::controller(ParkingRentalController::class)->prefix('parking-rentals')->group(function (): void {
+            Route::get('/', 'index')->middleware(PermissionMiddleware::using('view:bookings|manage:bookings|view:financials|manage:financials'));
+            Route::post('/', 'store')->middleware(PermissionMiddleware::using('manage:bookings'));
+            Route::get('{parkingRental}', 'show')->whereNumber('parkingRental')->middleware(PermissionMiddleware::using('view:bookings|manage:bookings|view:financials|manage:financials'));
+            Route::match(['put', 'patch'], '{parkingRental}', 'update')->whereNumber('parkingRental')->middleware(PermissionMiddleware::using('manage:bookings'));
+            Route::delete('{parkingRental}', 'destroy')->whereNumber('parkingRental')->middleware(PermissionMiddleware::using('manage:bookings'));
         });
     });
 

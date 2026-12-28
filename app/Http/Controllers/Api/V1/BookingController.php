@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\StoreBookingRequest;
 use App\Http\Requests\Api\V1\UpdateBookingRequest;
 use App\Http\Resources\Api\V1\BookingResource;
 use App\Models\Booking;
+use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,32 @@ class BookingController extends Controller
             ->additional(['success' => true]);
     }
 
+    /** @return list<array<string, mixed>> */
+    private function bookingWarnings(Booking $booking, ?User $user): array
+    {
+        if (! $user?->can('manage:bookings')) {
+            return [];
+        }
+
+        $guest = $booking->relationLoaded('guest') ? $booking->guest : $booking->guest()->first();
+
+        if (! $guest?->is_blacklisted) {
+            return [];
+        }
+
+        $warning = [
+            'code' => 'guest_blacklisted',
+            'message' => 'This guest is blacklisted. Review their violation history before check-in.',
+            'guest_id' => $guest->id,
+        ];
+
+        if ($user->can('manage:guests') && filled($guest->blacklist_reason)) {
+            $warning['reason'] = $guest->blacklist_reason;
+        }
+
+        return [$warning];
+    }
+
     /**
      * Create a booking
      *
@@ -43,9 +70,14 @@ class BookingController extends Controller
     public function store(StoreBookingRequest $request): JsonResponse
     {
         $booking = $this->bookings->create($request->validated());
-
+        $booking->loadMissing('guest');
+        
         return (new BookingResource($booking))
-            ->additional(['success' => true, 'message' => 'Booking created.'])
+            ->additional([
+                'success' => true,
+                'message' => 'Booking created.',
+                'warnings' => $this->bookingWarnings($booking, $request->user()),
+            ])
             ->response()
             ->setStatusCode(201);
     }
@@ -73,9 +105,17 @@ class BookingController extends Controller
     public function update(UpdateBookingRequest $request, Booking $booking): BookingResource
     {
         $this->authorizeVisibility($request, $booking);
-
-        return (new BookingResource($this->bookings->update($booking, $request->validated())))
-            ->additional(['success' => true, 'message' => 'Booking updated.']);
+    
+        $previousGuestId = $booking->guest_id;
+        $updated = $this->bookings->update($booking, $request->validated());
+        $guestChanged = $updated->guest_id !== null && (int) $updated->guest_id !== (int) $previousGuestId;
+    
+        return (new BookingResource($updated))
+            ->additional([
+                'success' => true,
+                'message' => 'Booking updated.',
+                'warnings' => $guestChanged ? $this->bookingWarnings($updated, $request->user()) : [],
+            ]);
     }
 
     /**

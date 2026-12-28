@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Enums\GuestTag;
 use App\Models\Guest;
 use App\Models\GuestViolation;
 use App\Models\User;
@@ -33,7 +32,13 @@ class GuestViolationService
             ]);
 
             if (filter_var($data['blacklist_guest'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-                $guest->forceFill(['tag' => GuestTag::Blacklisted])->save();
+                $guest->forceFill([
+                    'is_blacklisted' => true,
+                    'blacklist_reason' => trim((string) $data['reason']),
+                    'blacklisted_at' => $guest->is_blacklisted && $guest->blacklisted_at
+                        ? $guest->blacklisted_at
+                        : now(),
+                ])->save();
             }
 
             return $violation->load(['unit:id,name', 'recordedBy:id,name']);

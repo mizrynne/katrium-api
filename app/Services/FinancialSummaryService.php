@@ -21,10 +21,11 @@ use Illuminate\Support\Collection;
  */
 class FinancialSummaryService
 {
-    /** @return array{units: list<array<string, mixed>>, totals: array<string, mixed>} */
+    /** @return array{units: list<array<string, mixed>>, totals: array<string, mixed>, km_direct: array<string, mixed>|null, cents: array<int, array<string, int|null>>} */
     public function forMonth(User $actor, string $auditMonth, array $filters = []): array
     {
         $scoped = PartnerScope::applies($actor);
+        $categories = TransactionCategory::query()->get()->keyBy('id');
 
         $units = Unit::query()
             ->visibleTo($actor)
@@ -45,7 +46,14 @@ class FinancialSummaryService
             ->orderBy('code')
             ->get();
 
-        return $this->assemble($units, $auditMonth, $scoped);
+        $kmDirect = (! $scoped && ! isset($filters['partner_id']))
+            ? $this->kmDirect($auditMonth, $filters, $categories)
+            : null;
+
+        $result = $this->assemble($units, $auditMonth, $scoped, $categories, $kmDirect['cents'] ?? null);
+        $result['km_direct'] = $kmDirect['payload'] ?? null;
+
+        return $result;
     }
 
     /** System use (statements): staff-level detail for exactly these units. Also returns exact `cents` per unit id. */
@@ -54,14 +62,19 @@ class FinancialSummaryService
         return $this->assemble($units, $auditMonth, false);
     }
 
-    private function assemble(Collection $units, string $auditMonth, bool $scoped): array
-    {
+    private function assemble(
+        Collection $units,
+        string $auditMonth,
+        bool $scoped,
+        ?Collection $categories = null,
+        ?array $kmDirectCents = null,
+    ): array {
         if ($units->isEmpty()) {
-            return ['units' => [], 'totals' => $this->totals([]), 'cents' => []];
+            return ['units' => [], 'totals' => $this->totals([], $kmDirectCents), 'cents' => []];
         }
 
         $ids = $units->pluck('id');
-        $categories = TransactionCategory::query()->get()->keyBy('id');
+        $categories ??= TransactionCategory::query()->get()->keyBy('id');
 
         $rows = LedgerTransaction::query()->active()
             ->where('audit_month', $auditMonth)
@@ -98,7 +111,7 @@ class FinancialSummaryService
 
         $required = $scoped
             ? collect()
-            : $categories->filter(fn (TransactionCategory $c) => $c->requires_monthly_entry && $c->is_active);
+            : $categories->filter(fn (TransactionCategory $c) => $c->requires_monthly_entry && $c->is_active && $c->treatment !== 'management_only');
 
         $built = $units->map(fn (Unit $unit) => $this->build(
             $unit, $auditMonth, $rows->get($unit->id, collect()), $categories,
@@ -107,7 +120,7 @@ class FinancialSummaryService
 
         return [
             'units' => $built->pluck('payload')->all(),
-            'totals' => $this->totals($built->pluck('cents')->all()),
+            'totals' => $this->totals($built->pluck('cents')->all(), $kmDirectCents),
             'cents' => $built->mapWithKeys(fn (array $b) => [$b['unit_id'] => $b['cents']])->all(),
         ];
     }
@@ -226,12 +239,91 @@ class FinancialSummaryService
         ];
     }
 
-    /** @param list<array<string, int|null>> $cents */
-    private function totals(array $cents): array
+    /**
+         * KM-only add-ons (pet fees, extra towels, etc.) and standalone parking rows (unit_id IS NULL).
+         * Completely disjoint from unit-level operating/settlement math.
+         *
+         * @return array{cents: array{income: int, expenses: int, net: int}, payload: array<string, mixed>}
+         */
+    private function kmDirect(string $auditMonth, array $filters, Collection $categories): array
     {
-        $sum = fn (string $key) => array_sum(array_map(fn ($c) => $c[$key] ?? 0, $cents));
+        $rows = LedgerTransaction::query()->active()
+            ->where('audit_month', $auditMonth)
+            ->when(
+                isset($filters['unit_id']),
+                fn (Builder $q) => $q
+                    ->where('unit_id', $filters['unit_id'])
+                    ->where('treatment', 'management_only'),
+                fn (Builder $q) => $q->where(function (Builder $w): void {
+                    $w->where('treatment', 'management_only')
+                        ->orWhere(fn (Builder $s) => $s->whereNull('unit_id')->where('treatment', 'operating'));
+                }),
+            )
+            ->when(isset($filters['property_id']), fn (Builder $q) => $q->where(function (Builder $w) use ($filters): void {
+                $w->where('property_id', $filters['property_id'])
+                    ->orWhereHas('unit', fn (Builder $u) => $u->where('property_id', $filters['property_id']));
+            }))
+            ->selectRaw('category_id, type, COUNT(*) AS row_count, SUM(amount) AS total')
+            ->groupBy('category_id', 'type')
+            ->get();
+
+        $incomeCents = 0;
+        $expenseCents = 0;
+        $incomeLines = [];
+        $expenseLines = [];
+
+        foreach ($rows as $row) {
+            /** @var TransactionCategory $category */
+            $category = $categories[$row->category_id];
+            $cents = Money::cents($row->total);
+
+            $line = [
+                'category_id' => $category->id,
+                'slug' => $category->slug,
+                'name' => $category->name,
+                'statement_line' => $category->statement_line,
+                'rows' => (int) $row->row_count,
+                'amount' => Money::toFloat($cents),
+            ];
+
+            if ($row->type === 'income') {
+                $incomeCents += $cents;
+                $incomeLines[] = $line;
+            } else {
+                $expenseCents += $cents;
+                $expenseLines[] = $line;
+            }
+        }
+
+        $order = fn (array $l) => $categories[$l['category_id']]->sort_order;
+        $netCents = $incomeCents - $expenseCents;
 
         return [
+            'cents' => [
+                'income' => $incomeCents,
+                'expenses' => $expenseCents,
+                'net' => $netCents,
+            ],
+            'payload' => [
+                'income' => Money::toFloat($incomeCents),
+                'expenses' => Money::toFloat($expenseCents),
+                'net' => Money::toFloat($netCents),
+                'income_lines' => collect($incomeLines)->sortBy($order)->values()->all(),
+                'expense_lines' => collect($expenseLines)->sortBy($order)->values()->all(),
+            ],
+        ];
+    }
+
+    /**
+     * @param  list<array<string, int|null>>  $cents
+     * @param  array{income: int, expenses: int, net: int}|null  $kmDirectCents
+     */
+    private function totals(array $cents, ?array $kmDirectCents = null): array
+    {
+        $sum = fn (string $key) => array_sum(array_map(fn ($c) => $c[$key] ?? 0, $cents));
+        $kmShare = $sum('km_share');
+
+        $totals = [
             'units_count' => count($cents),
             'check_ins' => $sum('check_ins'),
             'nights' => $sum('nights'),
@@ -239,8 +331,15 @@ class FinancialSummaryService
             'expenses' => Money::toFloat($sum('expenses')),
             'net_profit' => Money::toFloat($sum('net')),
             'partner_share' => Money::toFloat($sum('partner_share')),
-            'km_share' => Money::toFloat($sum('km_share')),
+            'km_share' => Money::toFloat($kmShare),
             'remittance' => Money::toFloat($sum('remittance')),
         ];
+
+        if ($kmDirectCents !== null) {
+            $totals['km_direct_net'] = Money::toFloat($kmDirectCents['net']);
+            $totals['km_total_net'] = Money::toFloat($kmShare + $kmDirectCents['net']);
+        }
+
+        return $totals;
     }
 }

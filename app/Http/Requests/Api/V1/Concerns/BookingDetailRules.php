@@ -28,7 +28,9 @@ trait BookingDetailRules
             'vehicle_details.*' => ['array'],
             'vehicle_details.*.model' => ['required', 'string', 'max:100'],
             'vehicle_details.*.color' => ['nullable', 'string', 'max:50'],
-            'vehicle_details.*.plate_number' => ['required', 'string', 'max:20'],
+            'vehicle_details.*.plate_number' => ['required', 'string', 'max:20'],   
+            'vehicle_details.*.has_parking_slot' => ['nullable', 'boolean'],
+            'vehicle_details.*.slot_note' => ['nullable', 'string', 'max:100'],
 
             /** Required when a direct booking's total_price differs from the computed quote. */
             'price_override_reason' => ['sometimes', 'nullable', 'string', 'max:255'],

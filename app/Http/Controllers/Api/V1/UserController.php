@@ -26,7 +26,12 @@ class UserController extends Controller
     public function index(IndexUserRequest $request): AnonymousResourceCollection
     {
         return UserResource::collection(
-            $this->users->paginate($request->validated('search'), (int) $request->validated('per_page', 15))
+            $this->users->paginate(
+                $request->validated('search'),
+                (int) $request->validated('per_page', 15),
+                $request->validated('role'),
+                $request->validated('is_active'),
+            )
         );
     }
 
@@ -52,7 +57,7 @@ class UserController extends Controller
      */
     public function show(User $user): UserResource
     {
-        return new UserResource($user->load('roles'));
+        return new UserResource($user->load(['roles.permissions', 'permissions']));
     }
 
     /**

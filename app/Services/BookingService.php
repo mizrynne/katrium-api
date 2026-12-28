@@ -42,7 +42,7 @@ class BookingService
             ->with([
                 'unit:id,name,property_id',
                 'guest' => fn ($q) => $q
-                        ->select('id', 'first_name', 'last_name', 'email', 'phone', 'mobile', 'tag')
+                        ->select('id', 'first_name', 'last_name', 'email', 'phone', 'mobile', 'tag', 'is_blacklisted', 'blacklist_reason', 'blacklisted_at')
                         ->withCompletedStays(),
             ])
             ->visibleTo($user);
@@ -84,26 +84,38 @@ class BookingService
             || $booking->unit()->where('partner_id', $user->getKey())->exists();
     }
 
+    private function isManualSource(string $otaSource): bool
+    {
+        return in_array($otaSource, config('beds24.manual_ota_sources', ['direct']), true);
+    }
+
     public function create(array $data): Booking
     {
         $unit = Unit::with('property')->findOrFail($data['unit_id']);
+
+        if (! $unit->is_active) {
+            $message = 'Inactive or archived units cannot accept bookings.';
+            throw new BookingRuleException($message, 'unit_inactive', ['unit_id' => [$message]]);
+        }
+
         $checkIn = $this->toStayTime($unit, $data['check_in'], 'in');
         $checkOut = $this->toStayTime($unit, $data['check_out'], 'out');
         $this->assertValidStay($checkIn, $checkOut);
 
         $otaSource = $data['ota_source'] ?? 'direct';
-
+        $isManual = $this->isManualSource($otaSource);
+        
         $this->assertPetDetails($data['pet_details'] ?? null, (int) ($data['num_pets'] ?? 0));
-        $price = $otaSource === 'direct' ? $this->priceDirect($unit, $checkIn, $checkOut, $data) : null;
-
-        $booking = DB::transaction(function () use ($data, $unit, $checkIn, $checkOut, $otaSource, $price) {
+        $price = $isManual ? $this->priceDirect($unit, $checkIn, $checkOut, $data) : null;
+        
+        $booking = DB::transaction(function () use ($data, $unit, $checkIn, $checkOut, $otaSource, $isManual, $price) {
             $guest = $this->resolveGuest($data);
-
+        
             $booking = new Booking([
                 'unit_id' => $unit->id,
                 'guest_id' => $guest?->id,
                 'ota_source' => $otaSource,
-                'sync_status' => $otaSource === 'direct' ? 'pending' : 'not_applicable',
+                'sync_status' => $isManual ? 'pending' : 'not_applicable',
                 'check_in' => $checkIn,
                 'check_out' => $checkOut,
                 'num_adults' => $data['num_adults'] ?? 1,
@@ -123,7 +135,7 @@ class BookingService
 
             $this->persist($booking);
 
-            if ($otaSource === 'direct') {
+            if ($isManual) {
                 $booking->forceFill(['api_reference' => config('beds24.api_reference_prefix').$booking->id])->save();
             }
 
@@ -139,7 +151,7 @@ class BookingService
 
     public function update(Booking $booking, array $data): Booking
     {
-        $isDirect = $booking->ota_source === 'direct';
+        $isDirect = $this->isManualSource($booking->ota_source);
 
         if (! $isDirect) {
             $locked = $this->changedLockedFields($booking, $data);
@@ -156,6 +168,13 @@ class BookingService
         $unit = (isset($data['unit_id']) && (int) $data['unit_id'] !== $booking->unit_id)
             ? Unit::with('property')->findOrFail($data['unit_id'])
             : $booking->unit;
+
+        $unitChanged = isset($data['unit_id']) && (int) $data['unit_id'] !== (int) $booking->unit_id;
+
+        if ($unitChanged && ! $unit->is_active) {
+            $message = 'Inactive or archived units cannot accept bookings.';
+            throw new BookingRuleException($message, 'unit_inactive', ['unit_id' => [$message]]);
+        }
 
         $attributes = Arr::only($data, [
             'num_adults', 'num_children', 'num_infants', 'num_pets', 'status', 'total_price', 'amount_paid', 'deposit',
@@ -214,7 +233,7 @@ class BookingService
 
     public function cancel(Booking $booking): Booking
     {
-        if ($booking->ota_source !== 'direct') {
+        if (! $this->isManualSource($booking->ota_source)) {
             throw new BookingRuleException(
                 "Bookings from {$booking->ota_source} must be cancelled on that channel; KatriuM will receive the cancellation automatically.",
                 'ota_cancellation_not_allowed',
@@ -389,12 +408,15 @@ class BookingService
     private function persist(Booking $booking): void
     {
         try {
-            DB::transaction(fn () => $booking->save());
+            DB::transaction(function () use ($booking): void {
+                $this->assertNoFamilyOverlap($booking);
+                $booking->save();
+            });
         } catch (QueryException $e) {
             if (BookingOverlapException::causedBy($e)) {
                 throw $this->overlapFor($booking);
             }
-
+    
             throw $e;
         }
     }
@@ -449,7 +471,7 @@ class BookingService
 
     private function dispatchPush(Booking $booking): void
     {
-        if ($booking->ota_source === 'direct') {
+        if ($this->isManualSource($booking->ota_source)) {
             PushBookingToBeds24Job::dispatch($booking->id);
         }
     }
@@ -583,5 +605,83 @@ class BookingService
             'unit',
             'guest' => fn ($q) => $q->withCompletedStays(),
         ]);
+    }
+
+    /**
+     * Returns unit IDs in the same parent/child composite family, locked in ID order.
+     *
+     * @return list<int>
+     */
+    private function lockBookingUnitFamily(int $unitId): array
+    {
+        $unit = Unit::query()->select(['id', 'parent_id'])->findOrFail($unitId);
+
+        $childIds = Unit::query()->where('parent_id', $unit->id)->pluck('id');
+
+        $ids = collect([$unit->id])
+            ->when($unit->parent_id, fn ($c) => $c->push($unit->parent_id))
+            ->merge($childIds)
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->sort()
+            ->values();
+
+        Unit::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
+
+        return $ids->all();
+    }
+
+    private function assertNoFamilyOverlap(Booking $booking): void
+    {
+        if (in_array($booking->status, config('beds24.non_blocking_statuses'), true)) {
+            return;
+        }
+
+        $familyIds = $this->lockBookingUnitFamily((int) $booking->unit_id);
+        $bufferStart = $booking->check_in->copy()->subHour();
+        $bufferEnd = $booking->check_out->copy()->addHour();
+
+        $conflict = Booking::query()
+            ->whereIn('unit_id', $familyIds)
+            ->whereNotIn('status', config('beds24.non_blocking_statuses'))
+            ->when($booking->exists, fn (Builder $q) => $q->whereKeyNot($booking->getKey()))
+            ->where('check_in', '<', $bufferEnd)
+            ->where('check_out', '>', $bufferStart)
+            ->orderBy('check_in')
+            ->first();
+
+        if (! $conflict) {
+            return;
+        }
+
+        $message = (int) $conflict->unit_id === (int) $booking->unit_id
+            ? sprintf(
+                'The unit is already booked from %s to %s (booking #%d via %s). Choose different dates or another unit.',
+                $conflict->check_in->format('Y-m-d H:i'),
+                $conflict->check_out->format('Y-m-d H:i'),
+                $conflict->id,
+                $conflict->ota_source,
+            )
+            : sprintf(
+                'Related unit #%d is already booked from %s to %s (booking #%d via %s), blocking composite availability.',
+                $conflict->unit_id,
+                $conflict->check_in->format('Y-m-d H:i'),
+                $conflict->check_out->format('Y-m-d H:i'),
+                $conflict->id,
+                $conflict->ota_source,
+            );
+
+        throw new BookingOverlapException(
+            $message,
+            ['check_in' => [$message], 'check_out' => [$message]],
+            [
+                'booking_id' => $conflict->id,
+                'unit_id' => $conflict->unit_id,
+                'check_in' => $conflict->check_in->format('Y-m-d\TH:i:s'),
+                'check_out' => $conflict->check_out->format('Y-m-d\TH:i:s'),
+                'ota_source' => $conflict->ota_source,
+                'status' => $conflict->status,
+            ],
+        );
     }
 }

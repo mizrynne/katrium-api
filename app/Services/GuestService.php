@@ -183,6 +183,29 @@ class GuestService
             $out['tag'] = $data['tag'];
         }
 
+        if (array_key_exists('is_blacklisted', $data)) {
+            $isBlacklisted = filter_var($data['is_blacklisted'], FILTER_VALIDATE_BOOLEAN);
+            $out['is_blacklisted'] = $isBlacklisted;
+        
+            if ($isBlacklisted) {
+                $out['blacklisted_at'] = array_key_exists('blacklisted_at', $data) && $data['blacklisted_at'] !== null
+                    ? $data['blacklisted_at']
+                    : now();
+            } else {
+                $out['blacklist_reason'] = null;
+                $out['blacklisted_at'] = null;
+            }
+        }
+        
+        if (array_key_exists('blacklist_reason', $data) && ($out['is_blacklisted'] ?? true)) {
+            $value = is_string($data['blacklist_reason']) ? trim($data['blacklist_reason']) : null;
+            $out['blacklist_reason'] = $value === '' ? null : $value;
+        }
+        
+        if (array_key_exists('blacklisted_at', $data) && ! array_key_exists('is_blacklisted', $out)) {
+            $out['blacklisted_at'] = $data['blacklisted_at'];
+        }
+
         return $out;
     }
 

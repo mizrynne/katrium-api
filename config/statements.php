@@ -9,9 +9,19 @@ return [
     'logo' => resource_path('statements/km-logo.png'),   // optional; skipped when missing
 
     'channels' => [
-        'direct' => 'FB Page Bookings', 'airbnb' => 'Airbnb', 'booking' => 'Booking.com', 'agoda' => 'Agoda',
-        'expedia' => 'Expedia', 'trip' => 'Trip.com', 'traveloka' => 'Traveloka', 'vrbo' => 'Vrbo',
-        'tiket' => 'Tiket.com', 'hometogo' => 'HomeToGo', 'ota' => 'Other OTA', 'unassigned' => 'Other',
+        'direct' => 'FB Page Bookings',
+        'walk_in' => 'Walk-In',
+        'airbnb' => 'Airbnb',
+        'booking' => 'Booking.com',
+        'agoda' => 'Agoda',
+        'expedia' => 'Expedia',
+        'trip' => 'Trip.com',
+        'traveloka' => 'Traveloka',
+        'vrbo' => 'Vrbo',
+        'tiket' => 'Tiket.com',
+        'hometogo' => 'HomeToGo',
+        'ota' => 'Other OTA',
+        'unassigned' => 'Other',
     ],
     // Printed even at ₱0.00 (your PDFs always show both lines).
     'always_show_channels' => ['airbnb', 'direct'],

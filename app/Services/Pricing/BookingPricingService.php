@@ -16,7 +16,14 @@ class BookingPricingService
 
     public function nights(CarbonInterface $checkIn, CarbonInterface $checkOut): int
     {
-        return (int) round(abs($checkIn->copy()->startOfDay()->diffInDays($checkOut->copy()->startOfDay())));
+        $start = $checkIn->copy()->startOfDay();
+        $end = $checkOut->copy()->startOfDay();
+
+        if ($end->lte($start)) {
+            return 0;
+        }
+
+        return (int) round($start->diffInDays($end));
     }
 
     /**
