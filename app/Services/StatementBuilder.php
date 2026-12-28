@@ -37,6 +37,7 @@ class StatementBuilder
             ->with('category')
             ->where('unit_id', $unit->id)
             ->where('audit_month', $month)
+            ->whereIn('treatment', ['operating', 'owner_settlement'])
             ->orderBy('transaction_date')
             ->orderBy('id')
             ->get();
@@ -125,6 +126,14 @@ class StatementBuilder
                 'label' => $r->description ?: 'Adjustment for '.($r->adjusts_audit_month?->format('F Y') ?? 'a prior month'),
                 'amount' => ($r->type === 'income' ? 1 : -1) * Money::toFloat(Money::cents($r->amount)),
             ])->values()->all(),
+            'rollover_notes' => $operating
+                ->filter(fn ($r) => (bool) data_get($r->meta, 'is_rollover') && filled($r->description))
+                ->map(fn ($r) => [
+                    'category_slug' => $r->category->slug,
+                    'type' => $r->type,
+                    'label' => $r->description,
+                    'amount' => Money::toFloat(Money::cents($r->amount)),
+            ])->values()->all(), 
         ];
 
         return [

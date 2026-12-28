@@ -73,7 +73,13 @@ class StatementController extends Controller
      */
     public function approve(ApproveStatementRequest $request, UnitStatement $statement): UnitStatementDetailResource
     {
-        $this->statements->approve($statement, $request->user(), $request->validated('expected_net_profit'));
+        $this->statements->approve(
+            $statement,
+            $request->user(),
+            $request->validated('expected_net_profit'),
+            $request->validated('expected_partner_share'),
+            $request->validated('expected_remittance'),
+        );
 
         return new UnitStatementDetailResource($this->statements->detail($request->user(), $statement->getKey()));
     }

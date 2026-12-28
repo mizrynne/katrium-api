@@ -16,6 +16,10 @@ class ApproveStatementRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['expected_net_profit' => ['required', 'numeric', 'decimal:0,2']];
+        return [
+            'expected_net_profit' => ['required', 'numeric', 'decimal:0,2'],
+            'expected_partner_share' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2'],
+            'expected_remittance' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2'],
+        ];
     }
 }

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\AuditMonth;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -108,8 +109,11 @@ class UnitStatementService
             ->orderBy('id')
             ->chunkById(100, function (Collection $units) use ($month, &$result): void {
                 $ids = $units->pluck('id');
-                $active = LedgerTransaction::query()->active()->where('audit_month', $month)
-                    ->whereIn('unit_id', $ids)->distinct()->pluck('unit_id')->flip();
+                $active = LedgerTransaction::query()->active()
+                    ->where('audit_month', $month)
+                    ->where('treatment', '!=', 'management_only')
+                    ->whereNotNull('unit_id')
+                    ->distinct()->pluck('unit_id')->flip();
                 $existing = UnitStatement::query()->where('audit_month', $month)->whereIn('unit_id', $ids)->get()->keyBy('unit_id');
 
                 foreach ($units as $unit) {
@@ -226,7 +230,7 @@ class UnitStatementService
     public function approveBatch(User $actor, array $items): array
     {
         $statements = UnitStatement::query()
-            ->visibleTo($actor) // confirm scopeVisibleTo exists on UnitStatement
+            ->visibleTo($actor)
             ->whereIn('id', array_column($items, 'statement_id'))
             ->get()
             ->keyBy('id');

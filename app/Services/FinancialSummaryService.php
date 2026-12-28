@@ -11,11 +11,13 @@ use App\Models\User;
 use App\Support\Money;
 use App\Support\PartnerScope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * The single aggregation behind dashboards and (Phase 4) statements:
+ * The single aggregation behind dashboards and statements:
  * Gross Income − Total Expenses = Net Profit, then the partner split and the remittance.
+ * Uses ledger_transactions.audit_month and frozen row treatment as the source of truth.
  */
 class FinancialSummaryService
 {
@@ -31,7 +33,11 @@ class FinancialSummaryService
             ->when(isset($filters['property_id']), fn (Builder $q) => $q->where('property_id', $filters['property_id']))
             ->when(! $scoped && isset($filters['partner_id']), fn (Builder $q) => $q->where('partner_id', $filters['partner_id']))
             ->where(fn (Builder $q) => $q->where('is_active', true)->orWhereIn('id',
-                LedgerTransaction::query()->active()->where('audit_month', $auditMonth)->select('unit_id')))
+                LedgerTransaction::query()->active()
+                    ->where('audit_month', $auditMonth)
+                    ->where('treatment', '!=', 'management_only')
+                    ->whereNotNull('unit_id')
+                    ->select('unit_id')))
             ->when($scoped, fn (Builder $q) => $q->whereIn('id',
                 UnitStatement::query()->where('audit_month', $auditMonth)
                     ->whereIn('status', UnitStatement::LOCKED_STATUSES)->select('unit_id')))
@@ -59,17 +65,30 @@ class FinancialSummaryService
 
         $rows = LedgerTransaction::query()->active()
             ->where('audit_month', $auditMonth)
+            ->where('treatment', '!=', 'management_only')
             ->whereIn('unit_id', $ids)
-            ->selectRaw('unit_id, category_id, channel, COUNT(*) AS row_count, SUM(amount) AS total')
-            ->groupBy('unit_id', 'category_id', 'channel')
+            ->selectRaw('unit_id, category_id, treatment, channel, COUNT(*) AS row_count, SUM(amount) AS total')
+            ->groupBy('unit_id', 'category_id', 'treatment', 'channel')
             ->get()
             ->groupBy('unit_id');
 
+        // Bookings columns are wall-clock Manila timestamps stored without tz; ::date avoids any UTC +8h shift.
+        $monthStart = $auditMonth;
+        $monthEndExcl = Carbon::parse($auditMonth)->addMonthNoOverflow()->startOfMonth()->toDateString();
+
         $bookingStats = Booking::query()
             ->whereIn('unit_id', $ids)
-            ->where('audit_month', $auditMonth)
             ->whereIn('status', ['confirmed', 'altered'])
-            ->selectRaw('unit_id, COUNT(*) AS check_ins, COALESCE(SUM(check_out::date - check_in::date), 0) AS nights')
+            ->whereRaw("COALESCE(ota_source, '') <> 'block'")
+            ->whereRaw('((check_in::date < ?::date AND check_out::date > ?::date) OR (check_in::date >= ?::date AND check_in::date < ?::date))', [
+                $monthEndExcl, $monthStart, $monthStart, $monthEndExcl,
+            ])
+            ->selectRaw(
+                'unit_id, '.
+                'SUM(CASE WHEN check_in::date >= ?::date AND check_in::date < ?::date THEN 1 ELSE 0 END) AS check_ins, '.
+                'COALESCE(SUM(GREATEST(0, LEAST(check_out::date, ?::date) - GREATEST(check_in::date, ?::date))), 0) AS nights',
+                [$monthStart, $monthEndExcl, $monthEndExcl, $monthStart],
+            )
             ->groupBy('unit_id')
             ->get()
             ->keyBy('unit_id');
@@ -93,13 +112,13 @@ class FinancialSummaryService
         ];
     }
 
-    /** @return array{payload: array<string, mixed>, cents: array<string, int|null>} */
+    /** @return array{unit_id: int, payload: array<string, mixed>, cents: array<string, int|null>} */
     private function build(
         Unit $unit,
         string $auditMonth,
         Collection $unitRows,
         Collection $categories,
-        ?Booking $stats,
+        ?object $stats,
         ?UnitStatement $statement,
         Collection $required,
         bool $scoped,
@@ -107,10 +126,12 @@ class FinancialSummaryService
         $income = $expenses = $addbacks = $credits = $debits = 0;
         $incomeLines = $expenseLines = $settlementLines = [];
 
-        foreach ($unitRows->groupBy('category_id') as $categoryId => $group) {
+        foreach ($unitRows->groupBy(fn ($r) => $r->category_id.'|'.$r->treatment) as $group) {
+            $first = $group->first();
             /** @var TransactionCategory $category */
-            $category = $categories[$categoryId];
-            $cents = $group->sum(fn ($r) => Money::cents($r->total));
+            $category = $categories[$first->category_id];
+            $treatment = (string) $first->treatment;
+            $cents = (int) $group->sum(fn ($r) => Money::cents($r->total));
 
             $line = [
                 'category_id' => $category->id,
@@ -121,7 +142,7 @@ class FinancialSummaryService
                 'amount' => Money::toFloat($cents),
             ];
 
-            if ($category->treatment === 'owner_settlement') {
+            if ($treatment === 'owner_settlement') {
                 $category->type === 'income' ? $credits += $cents : $debits += $cents;
                 $settlementLines[] = $line + ['direction' => $category->type === 'income' ? 'credit' : 'debit'];
             } elseif ($category->type === 'income') {
@@ -130,7 +151,7 @@ class FinancialSummaryService
                     ->groupBy(fn ($r) => $r->channel ?? 'unassigned')
                     ->map(fn ($g, $channel) => [
                         'channel' => $channel,
-                        'amount' => Money::toFloat($g->sum(fn ($r) => Money::cents($r->total))),
+                        'amount' => Money::toFloat((int) $g->sum(fn ($r) => Money::cents($r->total))),
                     ])->values()->all()];
             } else {
                 $expenses += $cents;
