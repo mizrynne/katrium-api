@@ -32,6 +32,7 @@ trait LedgerRowRules
             "{$p}audit_month" => ['nullable', AuditMonth::rule()],
             "{$p}adjusts_audit_month" => ['nullable', AuditMonth::rule()],
             "{$p}channel" => ['nullable', 'string', Rule::in(config('beds24.manual_ota_sources'))],
+            "{$p}treatment" => ['sometimes', 'nullable', Rule::in(TransactionCategory::TREATMENTS)],
         ];
     }
 

@@ -79,7 +79,7 @@ class LedgerService
                     $row['audit_month']
                         ?? ($isAdjustment
                             ? $this->locks->earliestOpenAfter((int) $row['unit_id'], AuditMonth::normalize($row['adjusts_audit_month']))
-                            : ($booking?->audit_month ?? $transactionDate))
+                            : $transactionDate)
                 );
 
                 $key = $row['unit_id'].'|'.$auditMonth;
@@ -96,7 +96,7 @@ class LedgerService
                     'booking_id' => $booking?->id,
                     'category_id' => $category->id,
                     'type' => $category->type,
-                    'treatment' => $category->treatment,
+                    'treatment' => filled($row['treatment'] ?? null) ? $row['treatment'] : $category->treatment,
                     'origin' => $isAdjustment ? 'adjustment' : 'manual',
                     'description' => filled($row['description'] ?? null) ? trim($row['description']) : null,
                     'unit_amount' => Money::format($unitCents),
@@ -147,7 +147,7 @@ class LedgerService
                 'audit_month' => $newMonth,
             ]);
 
-            foreach (['description', 'transaction_date', 'channel'] as $field) {
+            foreach (['description', 'transaction_date', 'channel', 'treatment'] as $field) {
                 if (array_key_exists($field, $data)) {
                     $row->{$field} = is_string($data[$field]) && trim($data[$field]) === '' ? null : $data[$field];
                 }

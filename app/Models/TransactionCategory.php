@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class TransactionCategory extends Model
 {
     public const TYPES = ['income', 'expense'];
-    public const TREATMENTS = ['operating', 'owner_settlement'];
+    public const TREATMENTS = ['operating', 'owner_settlement', 'management_only'];
 
     /** Statement lines that are printed as itemised lists, so rows need a description. */
     public const ITEMIZED_LINES = ['misc', 'owner_other'];

@@ -34,6 +34,7 @@ class UpdateLedgerRequest extends FormRequest
             'transaction_date' => ['sometimes', 'date_format:Y-m-d'],
             'audit_month' => ['sometimes', AuditMonth::rule()],
             'channel' => ['sometimes', 'nullable', 'string', Rule::in(config('beds24.manual_ota_sources'))],
+            'treatment' => ['sometimes', Rule::in(TransactionCategory::TREATMENTS)],
         ];
     }
 
@@ -62,6 +63,12 @@ class UpdateLedgerRequest extends FormRequest
             if ($this->filled('audit_month') && $entry->adjusts_audit_month !== null && ! $validator->errors()->has('audit_month')
                 && AuditMonth::normalize($this->input('audit_month')) <= $entry->adjusts_audit_month->toDateString()) {
                 $validator->errors()->add('audit_month', 'An adjustment must land in a month after the one it adjusts.');
+            }
+
+            if ($this->has('treatment') && ! $validator->errors()->has('treatment')
+                && $this->input('treatment') !== $entry->treatment
+                && ! in_array($entry->origin, ['manual', 'adjustment'], true)) {
+                $validator->errors()->add('treatment', 'Treatment can only be overridden on manual or adjustment rows.');
             }
         }];
     }

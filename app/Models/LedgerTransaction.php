@@ -56,9 +56,10 @@ class LedgerTransaction extends Model
             return $query;
         }
 
-        // Partners: own units only, never voided rows, and only months whose statement is published.
+        // Partners: own units only, never voided or KM-only rows, and only months whose statement is published.
         return $query
             ->whereNull('voided_at')
+            ->where('treatment', '!=', 'management_only')
             ->whereIn('unit_id', Unit::query()->where('partner_id', $user->getKey())->select('id'))
             ->whereExists(fn ($sub) => $sub->selectRaw('1')->from('unit_statements')
                 ->whereColumn('unit_statements.unit_id', 'ledger_transactions.unit_id')

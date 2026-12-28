@@ -20,6 +20,8 @@ class ApproveBatchStatementsRequest extends FormRequest
             'items' => ['required', 'array', 'min:1', 'max:200'],
             'items.*.statement_id' => ['required', 'integer', 'distinct', 'exists:unit_statements,id'],
             'items.*.expected_net_profit' => ['required', 'numeric', 'decimal:0,2'],
+            'items.*.expected_partner_share' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2'],
+            'items.*.expected_remittance' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2'],
         ];
     }
 }
