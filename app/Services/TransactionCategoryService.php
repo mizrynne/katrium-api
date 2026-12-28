@@ -32,7 +32,7 @@ class TransactionCategoryService
     {
         $immutable = match (true) {
             $category->is_system_locked => ['type', 'treatment', 'owner_addback', 'is_active'],
-            $this->isInUse($category) => ['type', 'treatment'],
+            $this->isInUse($category) => ['type'],
             default => [],
         };
 

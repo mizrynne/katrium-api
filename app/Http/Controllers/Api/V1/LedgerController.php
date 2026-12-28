@@ -41,8 +41,8 @@ class LedgerController extends Controller
     /**
      * Create a ledger row
      *
-     * `amount = unit_amount × quantity`. `type` and `treatment` come from the category.
-     * `audit_month` defaults to the booking's month when `booking_id` is given, otherwise the month of `transaction_date`.
+     * `type` comes from the category; `treatment` defaults to the category's treatment and may be overridden on manual/adjustment rows.
+     * `audit_month` defaults to the month of `transaction_date` (or the earliest open month after `adjusts_audit_month` for adjustments).
      * Writing into a month whose statement is approved returns `422` `period_locked`; send `adjusts_audit_month`
      * to post an adjustment (may be negative) in an open month instead.
      */
@@ -68,7 +68,7 @@ class LedgerController extends Controller
     /**
      * Update a ledger row
      *
-     * Only `description`, `unit_amount`, `quantity`, `transaction_date`, `audit_month` and `channel` can change.
+     * Only `description`, `unit_amount`, `quantity`, `transaction_date`, `audit_month`, `channel` and (for manual/adjustment rows) `treatment` can change.
      * Voided rows (`row_voided`) and rows in locked months (`period_locked`) return `422`.
      */
     public function update(UpdateLedgerRequest $request, LedgerTransaction $entry): LedgerTransactionResource

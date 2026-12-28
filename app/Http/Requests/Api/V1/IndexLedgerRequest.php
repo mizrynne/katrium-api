@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Support\AuditMonth;
+use App\Models\TransactionCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,8 +29,8 @@ class IndexLedgerRequest extends FormRequest
             'audit_month' => ['sometimes', AuditMonth::rule()],
             'category_id' => ['sometimes', 'integer', 'min:1'],
             'booking_id' => ['sometimes', 'integer', 'min:1'],
-            'type' => ['sometimes', Rule::in(['income', 'expense'])],
-            'treatment' => ['sometimes', Rule::in(['operating', 'owner_settlement'])],
+            'type' => ['sometimes', Rule::in(TransactionCategory::TYPES)],
+            'treatment' => ['sometimes', Rule::in(TransactionCategory::TREATMENTS)],
             'origin' => ['sometimes', Rule::in(['manual', 'booking', 'rule', 'adjustment'])],
             'channel' => ['sometimes', 'string', 'max:30'],
             'include_voided' => ['sometimes', 'boolean'],
