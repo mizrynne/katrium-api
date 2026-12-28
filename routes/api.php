@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\AccessCatalogController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\UnitQuoteController;
 use App\Http\Controllers\Api\V1\GuestController;
 use App\Http\Controllers\Api\V1\GuestViolationController;
 use App\Http\Controllers\Api\V1\BookingController;
@@ -41,6 +42,8 @@ Route::prefix('v1')->group(function () {
             Route::match(['put', 'patch'], '{property}', 'update')->whereNumber('property')->middleware(PermissionMiddleware::using('manage:property'));
             Route::delete('{property}', 'destroy')->whereNumber('property')->middleware(PermissionMiddleware::using('manage:property'));
         });
+
+        Route::get('units/{unit}/quote', UnitQuoteController::class)->whereNumber('unit')->middleware(PermissionMiddleware::using('manage:bookings'));
 
         Route::controller(UnitController::class)->prefix('units')->group(function () {
             Route::get('/', 'index')->middleware(PermissionMiddleware::using('view:units'));

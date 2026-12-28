@@ -28,6 +28,8 @@ return new class extends Migration
             $table->decimal('longitude', 10, 7)->nullable();
             $table->time('check_in_time')->nullable();
             $table->time('check_out_time')->nullable();
+            $table->boolean('allows_parking')->default(false)->comment('The property has its own parking');
+            $table->boolean('has_parking_outside')->default(false)->comment('Parking is available outside the property');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

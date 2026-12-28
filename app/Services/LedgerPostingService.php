@@ -237,15 +237,28 @@ class LedgerPostingService
             $nights = $this->nights($b);
             $date = $b->check_out->toDateString();
 
+            // A direct booking's quoted pet fee is carved out of the total and posted as its own income line.
+            $petFee = $this->petFeeCents($b, $price);
+            $room = $price - $petFee;
+
             $income = $this->category('room-rate');
-            $specs[$this->key($b, $income, $month)] = $this->makeSpec($b, $income, $month, $date, $price, 100, $price, 'booking', [
+            $specs[$this->key($b, $income, $month)] = $this->makeSpec($b, $income, $month, $date, $room, 100, $room, 'booking', [
                 // Net is posted as income. These keep what Beds24 sent so we can compare while testing.
+                'pet_fee' => Money::toFloat($petFee),
                 'price' => Money::toFloat($price),
                 'commission' => Money::toFloat(Money::cents($b->commission_amount)),
                 'price_plus_commission' => Money::toFloat($price + Money::cents($b->commission_amount)),
                 'beds24_booking_id' => $b->beds24_booking_id,
                 'beds24_modified_time' => data_get($b->channel_data, 'beds24_modified_time'),
             ], true);
+
+            if ($petFee > 0) {
+                $pet = $this->category('pet-fee');
+                $specs[$this->key($b, $pet, $month)] = $this->makeSpec($b, $pet, $month, $date, $petFee, 100, $petFee, 'booking', [
+                    'pets' => (int) $b->num_pets,
+                    'pet_fee_type' => collect($b->price_breakdown['lines'] ?? [])->firstWhere('type', 'pet')['pet_fee_type'] ?? null,
+                ], true);
+            }
 
             $ruleRows = $existing->where('origin', 'rule')->groupBy('category_id');
             $winners = $this->resolver->forUnit($b->unit)->keyBy('category_id');
@@ -308,6 +321,18 @@ class LedgerPostingService
         }
 
         return $specs;
+    }
+
+    /** The pet portion of a direct booking's total, from its stored quote (never more than the total). */
+    private function petFeeCents(Booking $b, int $price): int
+    {
+        if ($b->ota_source !== 'direct' || ! is_array($b->price_breakdown)) {
+            return 0;
+        }
+
+        $line = collect($b->price_breakdown['lines'] ?? [])->firstWhere('type', 'pet');
+
+        return $line === null ? 0 : min($price, Money::cents($line['amount']));
     }
 
     private function ruleApplies(?FinancialRule $rule, TransactionCategory $category): bool

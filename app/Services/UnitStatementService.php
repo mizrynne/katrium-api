@@ -145,9 +145,9 @@ class UnitStatementService
 
     // ------------------------------------------------------------------ approve / reopen
 
-    public function approve(UnitStatement $statement, User $actor, string|int|float $expectedNet): UnitStatement
+    public function approve(UnitStatement $statement, User $actor, string|int|float $expectedNet, string|int|float|null $expectedPartnerShare = null, string|int|float|null $expectedRemittance = null,): UnitStatement
     {
-        $approved = DB::transaction(function () use ($statement, $actor, $expectedNet): UnitStatement {
+        $approved = DB::transaction(function () use ($statement, $actor, $expectedNet, $expectedPartnerShare, $expectedRemittance): UnitStatement {
             $row = UnitStatement::query()->lockForUpdate()->findOrFail($statement->getKey());
 
             if ($row->status !== 'draft') {
@@ -169,7 +169,11 @@ class UnitStatementService
 
             $c = $built['cents'];
 
-            if ($c['net'] !== Money::cents($expectedNet)) {
+            $changed = $c['net'] !== Money::cents($expectedNet)
+                || ($expectedPartnerShare !== null && $c['partner_share'] !== Money::cents($expectedPartnerShare))
+                || ($expectedRemittance !== null && $c['remittance'] !== Money::cents($expectedRemittance));
+
+            if ($changed) {
                 throw new LedgerRuleException(
                     'The figures changed since you reviewed this statement. Review the current numbers and approve again.',
                     'statement_changed',
@@ -216,20 +220,49 @@ class UnitStatementService
     /**
      * Each item is approved independently; one failure never blocks the rest.
      *
-     * @param  list<array{statement_id: int, expected_net_profit: mixed}>  $items
+     * @param  list<array{statement_id: int, expected_net_profit: mixed, expected_partner_share?: mixed, expected_remittance?: mixed}>  $items
      * @return array{approved: int, failed: int, results: list<array<string, mixed>>}
      */
     public function approveBatch(User $actor, array $items): array
     {
-        $statements = UnitStatement::query()->whereIn('id', array_column($items, 'statement_id'))->get()->keyBy('id');
+        $statements = UnitStatement::query()
+            ->visibleTo($actor) // confirm scopeVisibleTo exists on UnitStatement
+            ->whereIn('id', array_column($items, 'statement_id'))
+            ->get()
+            ->keyBy('id');
         $results = [];
 
         foreach ($items as $item) {
             $id = (int) $item['statement_id'];
+            $statement = $statements->get($id);
+
+            if ($statement === null) {
+                $results[] = [
+                    'statement_id' => $id,
+                    'status' => 'failed',
+                    'code' => 'statement_not_found',
+                    'message' => 'Statement not found or not accessible.',
+                ];
+
+                continue;
+            }
 
             try {
-                $this->approve($statements[$id], $actor, $item['expected_net_profit']);
+                $this->approve(
+                    $statement,
+                    $actor,
+                    $item['expected_net_profit'],
+                    $item['expected_partner_share'] ?? null,
+                    $item['expected_remittance'] ?? null,
+                );
                 $results[] = ['statement_id' => $id, 'status' => 'approved'];
+            } catch (ModelNotFoundException) {
+                $results[] = [
+                    'statement_id' => $id,
+                    'status' => 'failed',
+                    'code' => 'statement_not_found',
+                    'message' => 'Statement no longer exists.',
+                ];
             } catch (LedgerRuleException $e) {
                 $results[] = ['statement_id' => $id, 'status' => 'failed', 'code' => $e->errorCode, 'message' => $e->getMessage()]
                     + ($e->extra['missing'] ?? null ? ['missing' => $e->extra['missing']] : [])

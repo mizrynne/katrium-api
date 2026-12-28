@@ -51,6 +51,10 @@ class UpdatePropertyRequest extends FormRequest
             'check_in_time'  => ['sometimes', 'nullable', 'date_format:H:i'],
             'check_out_time' => ['sometimes', 'nullable', 'date_format:H:i'],
             'is_active'      => ['sometimes', 'boolean'],
+            /** The property has its own parking. */
+            'allows_parking' => ['sometimes', 'boolean'],
+            /** Parking is available outside the property. */
+            'has_parking_outside' => ['sometimes', 'boolean'],
             'code'      => ['prohibited'],
             'base_rate' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
         ];

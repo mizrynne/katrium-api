@@ -51,6 +51,8 @@ class BookingResource extends JsonResource
 
             'num_adults' => $this->num_adults,
             'num_children' => $this->num_children,
+            'num_infants' => $this->num_infants,
+            'num_pets' => $this->num_pets,
 
             'total_price' => (float) $this->total_price,
             'amount_paid' => (float) $this->amount_paid,
@@ -59,6 +61,13 @@ class BookingResource extends JsonResource
             'commission_amount' => (float) $this->commission_amount,
 
             'channel_confirmation_code' => $canManage ? $this->channel_confirmation_code : null,
+
+            // Rates, price provenance and operational details are staff-only (partners never see unit rates).
+            'price_source' => $this->when($canManage, $this->price_source),
+            'price_breakdown' => $this->when($canManage, $this->price_breakdown),
+            'price_override_reason' => $this->when($canManage, $this->price_override_reason),
+            'pet_details' => $this->when($canManage, $this->pet_details),
+            'vehicle_details' => $this->when($canManage, $this->vehicle_details),
 
             'sync' => [
                 'status' => $this->sync_status,

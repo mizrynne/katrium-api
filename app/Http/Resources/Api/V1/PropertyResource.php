@@ -35,6 +35,8 @@ class PropertyResource extends JsonResource
             'longitude'      => $this->longitude !== null ? (float) $this->longitude : null,
             'check_in_time'  => $this->check_in_time ? substr($this->check_in_time, 0, 5) : null,
             'check_out_time' => $this->check_out_time ? substr($this->check_out_time, 0, 5) : null,
+            'allows_parking' => $this->allows_parking,
+            'has_parking_outside' => $this->has_parking_outside,
             'is_active'      => $this->is_active,
             'units_count'    => $this->whenCounted('units'),
             'units'          => UnitResource::collection($this->whenLoaded('units')),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Http\Requests\Api\V1\Concerns\BookingDetailRules;
 use App\Support\PartnerScope;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -9,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBookingRequest extends FormRequest
 {
+    use BookingDetailRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -62,10 +65,11 @@ class StoreBookingRequest extends FormRequest
             'num_adults' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'num_children' => ['sometimes', 'integer', 'min:0', 'max:99'],
  
-            'total_price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            /** Required for channel bookings. Direct bookings are priced from the unit's rates when omitted. */
+            'total_price' => [Rule::requiredIf(fn () => ($this->input('ota_source') ?? 'direct') !== 'direct'), 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'amount_paid' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
             'deposit' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
-        ];
+        ] + $this->detailRules();
     }
  
     public function messages(): array

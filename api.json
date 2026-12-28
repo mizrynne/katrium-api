@@ -631,7 +631,6 @@
                     }
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -1881,7 +1880,7 @@
         "/guests": {
             "get": {
                 "operationId": "guest.index",
-                "description": "Two response tiers: callers with `manage:guests` get contact data, tag, notes, stats and violations;\nread-only callers (`view:bookings`, i.e. Business Partners) get identity basics only, limited to guests\nwho stayed in their units. The `tag` filter is ignored for read-only callers.\n\n*Requires any one of these permissions: `manage:guests`, `view:bookings`*  \n*Superadmin bypasses all permission checks.*",
+                "description": "Two response tiers: callers with `manage:guests` get contact data, tag, notes, stats and violations;\nread-only callers (`view:bookings`, i.e. Business Partners) get identity basics only, limited to guests\nwho stayed in their units. The `tag` filter is ignored for read-only callers.\n`lifetime_value` is the ledger income realised so far from the guest's bookings (OTA stays at the Beds24 net).\n\n*Requires any one of these permissions: `manage:guests`, `view:bookings`*  \n*Superadmin bypasses all permission checks.*",
                 "summary": "List guests",
                 "tags": [
                     "Guest"
@@ -2194,7 +2193,7 @@
         "/guests/{guest}": {
             "get": {
                 "operationId": "guest.show",
-                "description": "Same two-tier shape as the list endpoint. `404` when a read-only caller has no stay in their units.\n\n*Requires any one of these permissions: `manage:guests`, `view:bookings`*  \n*Superadmin bypasses all permission checks.*",
+                "description": "Same two-tier shape as the list endpoint. `404` when a read-only caller has no stay in their units.\n`lifetime_value` is the ledger income realised so far from the guest's bookings (OTA stays at the Beds24 net).\n\n*Requires any one of these permissions: `manage:guests`, `view:bookings`*  \n*Superadmin bypasses all permission checks.*",
                 "summary": "Get a guest",
                 "tags": [
                     "Guest"
@@ -5952,6 +5951,144 @@
                 ]
             }
         },
+        "/units/{unit}/quote": {
+            "get": {
+                "operationId": "v1.unitQuote",
+                "description": "Applies the unit's occupancy limits and rates (`base_rate`, `base_pax`, `extra_pax_rate`, pet fee) and returns the\nitemised price a direct booking would be created with. Does not check availability. Business-rule failures return\n`422` with `code` = `unit_not_configured`, `invalid_stay`, `adults_exceeded`, `children_exceeded`,\n`capacity_exceeded`, `infants_exceeded`, `pets_not_allowed` or `pets_exceeded`.\n\n*Requires permission: `manage:bookings`*  \n*Superadmin bypasses all permission checks.*",
+                "summary": "Quote a direct stay",
+                "tags": [
+                    "UnitQuote"
+                ],
+                "parameters": [
+                    {
+                        "name": "unit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "check_in",
+                        "in": "query",
+                        "required": true,
+                        "description": "A date (YYYY-MM-DD, property check-in time applied) or a wall-clock datetime in the property's timezone.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "check_out",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "adults",
+                        "in": "query",
+                        "description": "Defaults to 1.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                        }
+                    },
+                    {
+                        "name": "children",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 99
+                        }
+                    },
+                    {
+                        "name": "infants",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 99
+                        }
+                    },
+                    {
+                        "name": "pets",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 99
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UnitQuoteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UnitQuoteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden: missing permission or role.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-required-permissions": [
+                    "manage:bookings"
+                ]
+            }
+        },
         "/users": {
             "get": {
                 "operationId": "users.index",
@@ -6987,6 +7124,12 @@
                     "num_children": {
                         "type": "integer"
                     },
+                    "num_infants": {
+                        "type": "integer"
+                    },
+                    "num_pets": {
+                        "type": "integer"
+                    },
                     "total_price": {
                         "type": "number"
                     },
@@ -7007,6 +7150,37 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "price_source": {
+                        "type": "string",
+                        "description": "Rates, price provenance and operational details are staff-only (partners never see unit rates)."
+                    },
+                    "price_breakdown": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "price_override_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pet_details": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "vehicle_details": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     },
                     "sync": {
                         "type": "object",
@@ -7064,6 +7238,8 @@
                     "nights",
                     "num_adults",
                     "num_children",
+                    "num_infants",
+                    "num_pets",
                     "total_price",
                     "amount_paid",
                     "deposit",
@@ -7791,6 +7967,12 @@
                             "null"
                         ]
                     },
+                    "allows_parking": {
+                        "type": "boolean"
+                    },
+                    "has_parking_outside": {
+                        "type": "boolean"
+                    },
                     "is_active": {
                         "type": "boolean"
                     },
@@ -7831,6 +8013,8 @@
                     "longitude",
                     "check_in_time",
                     "check_out_time",
+                    "allows_parking",
+                    "has_parking_outside",
                     "is_active",
                     "created_at",
                     "updated_at"
@@ -7971,7 +8155,10 @@
                         "maximum": 99
                     },
                     "total_price": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "null"
+                        ],
                         "minimum": 0,
                         "maximum": 99999999.99
                     },
@@ -7984,13 +8171,107 @@
                         "type": "number",
                         "minimum": 0,
                         "maximum": 99999999.99
+                    },
+                    "num_infants": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "num_pets": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "pet_details": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                },
+                                "breed": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 100
+                                },
+                                "age": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 30
+                                },
+                                "owner_name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 150
+                                },
+                                "last_vaccination_date": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date"
+                                }
+                            },
+                            "required": [
+                                "name"
+                            ]
+                        },
+                        "maxItems": 20
+                    },
+                    "vehicle_details": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "model": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                },
+                                "color": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 50
+                                },
+                                "plate_number": {
+                                    "type": "string",
+                                    "maxLength": 20
+                                }
+                            },
+                            "required": [
+                                "model",
+                                "plate_number"
+                            ]
+                        },
+                        "maxItems": 20
+                    },
+                    "price_override_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
                     }
                 },
                 "required": [
                     "unit_id",
                     "check_in",
-                    "check_out",
-                    "total_price"
+                    "check_out"
                 ],
                 "title": "StoreBookingRequest"
             },
@@ -8286,6 +8567,14 @@
                     "is_active": {
                         "type": "boolean"
                     },
+                    "allows_parking": {
+                        "type": "boolean",
+                        "description": "The property has its own parking."
+                    },
+                    "has_parking_outside": {
+                        "type": "boolean",
+                        "description": "Parking is available outside the property."
+                    },
                     "code": {
                         "type": [
                             "string",
@@ -8435,10 +8724,7 @@
                         "pattern": "^[A-Z0-9]{2,6}$"
                     },
                     "base_rate": {
-                        "type": [
-                            "number",
-                            "null"
-                        ],
+                        "type": "number",
                         "minimum": 0,
                         "maximum": 99999999.99
                     },
@@ -8446,11 +8732,62 @@
                         "type": "number",
                         "minimum": 0,
                         "maximum": 100
+                    },
+                    "base_pax": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 99
+                    },
+                    "extra_pax_rate": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 99999999.99
+                    },
+                    "infant_capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "allows_pets": {
+                        "type": "boolean"
+                    },
+                    "pet_capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "pet_rate": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 99999999.99
+                    },
+                    "pet_fee_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "flat_per_booking",
+                            "flat_per_night",
+                            "flat_per_pet",
+                            "per_pet_per_night",
+                            null
+                        ]
                     }
                 },
                 "required": [
                     "property_id",
-                    "name"
+                    "name",
+                    "base_rate"
                 ],
                 "title": "StoreUnitRequest"
             },
@@ -8595,6 +8932,11 @@
                 "additionalProperties": {},
                 "title": "UnitFinancialSummaryResource"
             },
+            "UnitQuoteResource": {
+                "type": "object",
+                "additionalProperties": {},
+                "title": "UnitQuoteResource"
+            },
             "UnitResource": {
                 "type": "object",
                 "properties": {
@@ -8642,6 +8984,48 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "base_pax": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "extra_pax_rate": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "infant_capacity": {
+                        "type": "integer"
+                    },
+                    "allows_pets": {
+                        "type": "boolean"
+                    },
+                    "pet_capacity": {
+                        "type": "integer"
+                    },
+                    "pet_rate": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pet_fee_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "direct_booking_ready": {
+                        "type": "boolean"
+                    },
+                    "missing_config": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "qty": {
                         "type": "integer"
@@ -8736,6 +9120,9 @@
                     "code",
                     "owner_code",
                     "display_code",
+                    "infant_capacity",
+                    "allows_pets",
+                    "pet_capacity",
                     "qty",
                     "capacity",
                     "max_adults",
@@ -8839,7 +9226,10 @@
                         "maximum": 99
                     },
                     "total_price": {
-                        "type": "number",
+                        "type": [
+                            "number",
+                            "null"
+                        ],
                         "minimum": 0,
                         "maximum": 99999999.99
                     },
@@ -8852,11 +9242,103 @@
                         "type": "number",
                         "minimum": 0,
                         "maximum": 99999999.99
+                    },
+                    "num_infants": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "num_pets": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "pet_details": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                },
+                                "breed": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 100
+                                },
+                                "age": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 30
+                                },
+                                "owner_name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 150
+                                },
+                                "last_vaccination_date": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date"
+                                }
+                            },
+                            "required": [
+                                "name"
+                            ]
+                        },
+                        "maxItems": 20
+                    },
+                    "vehicle_details": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "model": {
+                                    "type": "string",
+                                    "maxLength": 100
+                                },
+                                "color": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 50
+                                },
+                                "plate_number": {
+                                    "type": "string",
+                                    "maxLength": 20
+                                }
+                            },
+                            "required": [
+                                "model",
+                                "plate_number"
+                            ]
+                        },
+                        "maxItems": 20
+                    },
+                    "price_override_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
                     }
                 },
-                "required": [
-                    "unit_id"
-                ],
                 "title": "UpdateBookingRequest"
             },
             "UpdateFinancialRuleRequest": {
@@ -9055,6 +9537,14 @@
                     "is_active": {
                         "type": "boolean"
                     },
+                    "allows_parking": {
+                        "type": "boolean",
+                        "description": "The property has its own parking."
+                    },
+                    "has_parking_outside": {
+                        "type": "boolean",
+                        "description": "Parking is available outside the property."
+                    },
                     "code": {
                         "type": "string"
                     },
@@ -9180,10 +9670,7 @@
                         "pattern": "^[A-Z0-9]{2,6}$"
                     },
                     "base_rate": {
-                        "type": [
-                            "number",
-                            "null"
-                        ],
+                        "type": "number",
                         "minimum": 0,
                         "maximum": 99999999.99
                     },
@@ -9191,6 +9678,56 @@
                         "type": "number",
                         "minimum": 0,
                         "maximum": 100
+                    },
+                    "base_pax": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 99
+                    },
+                    "extra_pax_rate": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 99999999.99
+                    },
+                    "infant_capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "allows_pets": {
+                        "type": "boolean"
+                    },
+                    "pet_capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 99
+                    },
+                    "pet_rate": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 99999999.99
+                    },
+                    "pet_fee_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "flat_per_booking",
+                            "flat_per_night",
+                            "flat_per_pet",
+                            "per_pet_per_night",
+                            null
+                        ]
                     }
                 },
                 "title": "UpdateUnitRequest"

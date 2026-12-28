@@ -26,6 +26,8 @@ class Property extends Model
         'longitude',
         'check_in_time',
         'check_out_time',
+        'allows_parking',
+        'has_parking_outside',
         'is_active',
     ];
 
@@ -35,6 +37,8 @@ class Property extends Model
             'latitude'  => 'decimal:7',
             'longitude' => 'decimal:7',
             'is_active' => 'boolean',
+            'allows_parking' => 'boolean',
+            'has_parking_outside' => 'boolean',
             'base_rate' => 'decimal:2',
         ];
     }

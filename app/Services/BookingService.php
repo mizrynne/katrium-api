@@ -11,6 +11,9 @@ use App\Models\Guest;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\GuestService;
+use App\Services\Pricing\BookingPricingService;
+use App\Support\Money;
+use App\Support\StayTime;
 use App\Support\PartnerScope;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +30,11 @@ class BookingService
         'unit_id', 'check_in', 'check_out', 'status', 'num_adults', 'num_children', 'total_price', 'deposit', 'guest_id',
     ];
 
-    public function __construct(private readonly GuestService $guests, private readonly LedgerPostingService $ledger) {}
+    public function __construct(
+        private readonly GuestService $guests,
+        private readonly LedgerPostingService $ledger,
+        private readonly BookingPricingService $pricing,
+    ) {}
 
     public function paginate(User $user, array $filters): LengthAwarePaginator
     {
@@ -86,7 +93,10 @@ class BookingService
 
         $otaSource = $data['ota_source'] ?? 'direct';
 
-        $booking = DB::transaction(function () use ($data, $unit, $checkIn, $checkOut, $otaSource) {
+        $this->assertPetDetails($data['pet_details'] ?? null, (int) ($data['num_pets'] ?? 0));
+        $price = $otaSource === 'direct' ? $this->priceDirect($unit, $checkIn, $checkOut, $data) : null;
+
+        $booking = DB::transaction(function () use ($data, $unit, $checkIn, $checkOut, $otaSource, $price) {
             $guest = $this->resolveGuest($data);
 
             $booking = new Booking([
@@ -98,8 +108,15 @@ class BookingService
                 'check_out' => $checkOut,
                 'num_adults' => $data['num_adults'] ?? 1,
                 'num_children' => $data['num_children'] ?? 0,
+                'num_infants' => $data['num_infants'] ?? 0,
+                'num_pets' => $data['num_pets'] ?? 0,
+                'pet_details' => $data['pet_details'] ?? null,
+                'vehicle_details' => $data['vehicle_details'] ?? null,
                 'status' => $data['status'] ?? 'confirmed',
-                'total_price' => $data['total_price'],
+                'total_price' => $price['total'] ?? $data['total_price'],
+                'price_source' => $price['source'] ?? 'channel',
+                'price_breakdown' => $price['breakdown'] ?? null,
+                'price_override_reason' => $price['reason'] ?? null,
                 'amount_paid' => $data['amount_paid'] ?? 0,
                 'deposit' => $data['deposit'] ?? 0,
             ]);
@@ -125,7 +142,7 @@ class BookingService
         $isDirect = $booking->ota_source === 'direct';
 
         if (! $isDirect) {
-            $locked = array_values(array_intersect(self::OTA_LOCKED_FIELDS, array_keys($data)));
+            $locked = $this->changedLockedFields($booking, $data);
             if ($locked) {
                 throw new BookingRuleException(
                     "Bookings imported from {$booking->ota_source} are managed by the channel and cannot be edited here: ".implode(', ', $locked).'.',
@@ -140,7 +157,10 @@ class BookingService
             ? Unit::with('property')->findOrFail($data['unit_id'])
             : $booking->unit;
 
-        $attributes = Arr::only($data, ['num_adults', 'num_children', 'status', 'total_price', 'amount_paid', 'deposit']);
+        $attributes = Arr::only($data, [
+            'num_adults', 'num_children', 'num_infants', 'num_pets', 'status', 'total_price', 'amount_paid', 'deposit',
+            'pet_details', 'vehicle_details',
+        ]);
 
         if (isset($data['unit_id'])) {
             $attributes['unit_id'] = $unit->id;
@@ -156,6 +176,15 @@ class BookingService
             $attributes['check_in'] ?? $booking->check_in,
             $attributes['check_out'] ?? $booking->check_out,
         );
+
+        $this->assertPetDetails(
+            array_key_exists('pet_details', $data) ? $data['pet_details'] : $booking->pet_details,
+            (int) ($attributes['num_pets'] ?? $booking->num_pets),
+        );
+
+        if ($isDirect) {
+            $attributes = $this->repriceDirect($booking, $unit, $attributes, $data);
+        }
 
         $previousUnitId = $booking->unit_id;
 
@@ -296,6 +325,11 @@ class BookingService
         ];
 
         if ($existing) {
+            if ($existing->price_source !== 'channel' && Money::cents($n['total_price']) !== Money::cents($existing->total_price)) {
+                // Beds24 changed a price we computed: from now on the channel owns it.
+                $attributes += ['price_source' => 'channel', 'price_breakdown' => null, 'price_override_reason' => null];
+            }
+
             $existing->fill($attributes);
             $this->persist($existing);
             $booking = $existing;
@@ -315,6 +349,41 @@ class BookingService
         );
 
         return ['booking' => $booking, 'action' => $action];
+    }
+
+    /**
+     * Channel-managed fields the caller actually changes. Echoing back the current value is not an edit,
+     * so a full-object PUT can still record payments or operational details on an OTA booking.
+     *
+     * @return list<string>
+     */
+    private function changedLockedFields(Booking $booking, array $data): array
+    {
+        $booking->loadMissing('unit.property');
+        $unit = $booking->unit;
+        $wall = fn ($t) => $t->format('Y-m-d H:i:s');
+
+        $changed = [];
+
+        foreach (self::OTA_LOCKED_FIELDS as $field) {
+            if (! array_key_exists($field, $data) || $data[$field] === null) {
+                continue;
+            }
+
+            $differs = match ($field) {
+                'unit_id' => (int) $data[$field] !== (int) $booking->unit_id,
+                'status' => $data[$field] !== $booking->status,
+                'total_price' => Money::cents($data[$field]) !== Money::cents($booking->total_price),
+                'check_in' => $wall(StayTime::parse($unit, $data[$field], 'in')) !== $wall($booking->check_in),
+                'check_out' => $wall(StayTime::parse($unit, $data[$field], 'out')) !== $wall($booking->check_out),
+            };
+
+            if ($differs) {
+                $changed[] = $field;
+            }
+        }
+
+        return $changed;
     }
 
     private function persist(Booking $booking): void
@@ -404,18 +473,107 @@ class BookingService
 
     private function toStayTime(Unit $unit, string $value, string $kind): Carbon
     {
-        $tz = $unit->property?->timezone ?: config('app.timezone');
-        $value = trim($value);
+        return StayTime::parse($unit, $value, $kind);
+    }
 
-        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
-            $time = $kind === 'in'
-                ? ($unit->property?->check_in_time ?: config('beds24.default_check_in_time'))
-                : ($unit->property?->check_out_time ?: config('beds24.default_check_out_time'));
+    /** @return array{total: string, source: string, reason: ?string, breakdown: array<string, mixed>} */
+    private function priceDirect(Unit $unit, Carbon $checkIn, Carbon $checkOut, array $data): array
+    {
+        $quote = $this->pricing->quote(
+            $unit, $checkIn, $checkOut,
+            (int) ($data['num_adults'] ?? 1), (int) ($data['num_children'] ?? 0),
+            (int) ($data['num_infants'] ?? 0), (int) ($data['num_pets'] ?? 0),
+        );
 
-            return Carbon::parse("{$value} {$time}", $tz);
+        return $this->settlePrice($quote, $data['total_price'] ?? null, $data['price_override_reason'] ?? null);
+    }
+
+    /**
+     * A price equal to the quote (or none) is a quote; any other price is a manual override and must say why.
+     *
+     * @param  array{total_cents: int, breakdown: array<string, mixed>}  $quote
+     * @return array{total: string, source: string, reason: ?string, breakdown: array<string, mixed>}
+     */
+    private function settlePrice(array $quote, mixed $given, ?string $reason): array
+    {
+        if ($given === null || Money::cents($given) === $quote['total_cents']) {
+            return ['total' => Money::format($quote['total_cents']), 'source' => 'quote', 'reason' => null, 'breakdown' => $quote['breakdown']];
         }
 
-        return Carbon::parse($value, $tz)->setTimezone($tz);
+        if (blank($reason)) {
+            $message = 'total_price differs from the quote of '.Money::format($quote['total_cents']).'. Provide price_override_reason to confirm the manual price.';
+
+            throw new BookingRuleException($message, 'price_override_reason_required', ['price_override_reason' => [$message]]);
+        }
+
+        return ['total' => Money::format(Money::cents($given)), 'source' => 'manual', 'reason' => trim($reason), 'breakdown' => $quote['breakdown']];
+    }
+
+    /**
+     * Re-prices a direct booking only when something that drives the price changed (or staff set a new total).
+     * Channel-owned prices are left alone unless staff set a total; manual prices keep their total.
+     */
+    private function repriceDirect(Booking $booking, Unit $unit, array $attributes, array $data): array
+    {
+        unset($attributes['total_price']);
+
+        $checkIn = $attributes['check_in'] ?? $booking->check_in;
+        $checkOut = $attributes['check_out'] ?? $booking->check_out;
+        $counts = [
+            (int) ($attributes['num_adults'] ?? $booking->num_adults),
+            (int) ($attributes['num_children'] ?? $booking->num_children),
+            (int) ($attributes['num_infants'] ?? $booking->num_infants),
+            (int) ($attributes['num_pets'] ?? $booking->num_pets),
+        ];
+
+        // Stay times are stored as naive local wall-clock, so compare wall-clock, never instants.
+        $wall = fn ($t) => $t->format('Y-m-d H:i:s');
+
+        $inputsChanged = $unit->id !== (int) $booking->unit_id
+            || $wall($checkIn) !== $wall($booking->check_in)
+            || $wall($checkOut) !== $wall($booking->check_out)
+            || $counts !== [(int) $booking->num_adults, (int) $booking->num_children, (int) $booking->num_infants, (int) $booking->num_pets];
+
+        $given = ($data['total_price'] ?? null) === null ? null : Money::cents($data['total_price']);
+        $totalChanged = $given !== null && $given !== Money::cents($booking->total_price);
+
+        if (($booking->price_source === 'channel' && ! $totalChanged) || (! $inputsChanged && ! $totalChanged)) {
+            if ($booking->price_source === 'manual' && filled($data['price_override_reason'] ?? null)) {
+                $attributes['price_override_reason'] = trim($data['price_override_reason']);
+            }
+
+            return $attributes;
+        }
+
+        $quote = $this->pricing->quote($unit, $checkIn, $checkOut, ...$counts);
+
+        if ($totalChanged) {
+            $price = $this->settlePrice($quote, $data['total_price'], $data['price_override_reason'] ?? null);
+        } elseif ($booking->price_source === 'quote') {
+            $price = $this->settlePrice($quote, null, null);
+        } else {
+            $price = ['total' => null, 'source' => 'manual', 'reason' => $booking->price_override_reason, 'breakdown' => $quote['breakdown']];
+        }
+
+        if ($price['total'] !== null) {
+            $attributes['total_price'] = $price['total'];
+        }
+
+        return $attributes + [
+            'price_source' => $price['source'],
+            'price_breakdown' => $price['breakdown'],
+            'price_override_reason' => $price['reason'],
+        ];
+    }
+
+    /** One details entry per pet at most: details can be filled in later, but never exceed the pets booked. */
+    private function assertPetDetails(?array $details, int $numPets): void
+    {
+        if ($details !== null && count($details) > $numPets) {
+            $message = 'pet_details lists '.count($details)." pets but num_pets is {$numPets}.";
+
+            throw new BookingRuleException($message, 'pet_details_exceed_pets', ['pet_details' => [$message]]);
+        }
     }
 
     /** The eager-load shape every BookingResource response expects (guest carries the computed total_stays). */

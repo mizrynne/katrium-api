@@ -5,10 +5,14 @@ namespace App\Http\Requests\Api\V1;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\Concerns\UnitPricingRules;
 use App\Rules\IsBusinessPartner;
+use Illuminate\Validation\Validator;
 
 class StoreUnitRequest extends FormRequest
 {
+    use UnitPricingRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -50,8 +54,13 @@ class StoreUnitRequest extends FormRequest
             'unit_number'    => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9\-]*$/',
                                 Rule::unique('units', 'unit_number')->where('property_id', $this->input('property_id'))],
             'owner_code'     => ['nullable', 'string', 'regex:/^[A-Z0-9]{2,6}$/'],
-            'base_rate'      => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'base_rate'      => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'partner_share_percent' => ['sometimes', 'numeric', 'between:0,100'],
-        ];
+        ] + $this->pricingRules();
+    }
+
+    public function after(): array
+    {
+        return [fn (Validator $validator) => $this->checkPricing($validator, null)];
     }
 }

@@ -11,10 +11,22 @@ use App\Support\CodeGenerator;
 
 class Unit extends Model
 {
+    public const PET_FEE_TYPES = ['flat_per_booking', 'flat_per_night', 'flat_per_pet', 'per_pet_per_night'];
+
     protected $fillable = [
         'property_id',
         'parent_id',
         'name',
+        'unit_number',
+        'owner_code',
+        'base_rate',
+        'base_pax',
+        'extra_pax_rate',
+        'infant_capacity',
+        'allows_pets',
+        'pet_capacity',
+        'pet_rate',
+        'pet_fee_type',
         'beds24_room_id',
         'qty',
         'capacity',
@@ -37,6 +49,12 @@ class Unit extends Model
             'max_children' => 'integer',
             'is_active'    => 'boolean',
             'base_rate' => 'decimal:2',
+            'base_pax' => 'integer',
+            'extra_pax_rate' => 'decimal:2',
+            'infant_capacity' => 'integer',
+            'allows_pets' => 'boolean',
+            'pet_capacity' => 'integer',
+            'pet_rate' => 'decimal:2',
             'partner_share_percent' => 'decimal:2',
         ];
     }
@@ -61,6 +79,35 @@ class Unit extends Model
     public function getDisplayCodeAttribute(): string
     {
         return "{$this->owner_code}-{$this->code}";
+    }
+
+    /**
+     * Pricing fields a direct booking cannot be quoted without. Empty = the unit is ready.
+     *
+     * @return list<string>
+     */
+    public function missingDirectBookingConfig(): array
+    {
+        $missing = [];
+
+        foreach (['base_rate', 'base_pax', 'extra_pax_rate'] as $field) {
+            if ($this->getAttribute($field) === null) {
+                $missing[] = $field;
+            }
+        }
+
+        if ($this->allows_pets) {
+            foreach (['pet_rate', 'pet_fee_type'] as $field) {
+                if ($this->getAttribute($field) === null) {
+                    $missing[] = $field;
+                }
+            }
+            if ((int) $this->pet_capacity < 1) {
+                $missing[] = 'pet_capacity';
+            }
+        }
+
+        return $missing;
     }
 
     public function property(): BelongsTo

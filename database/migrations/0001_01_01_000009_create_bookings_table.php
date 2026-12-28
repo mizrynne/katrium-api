@@ -28,13 +28,20 @@ return new class extends Migration
             $table->dateTime('check_out');
             $table->date('audit_month')->storedAs("date_trunc('month', check_out)::date");
             $table->index(['unit_id', 'audit_month'], 'bookings_unit_audit_month_idx');
-            $table->integer('num_adults')->default(1); 
-            $table->integer('num_children')->default(0); 
+            $table->integer('num_adults')->default(1);
+            $table->integer('num_children')->default(0);
+            $table->integer('num_infants')->default(0);
+            $table->integer('num_pets')->default(0);
+            $table->jsonb('pet_details')->nullable()->comment('Operational only: one object per pet');
+            $table->jsonb('vehicle_details')->nullable()->comment('Operational only: one object per vehicle');
             $table->enum('status', ['confirmed', 'pending', 'canceled', 'altered', 'noshow'])->default('confirmed');
-            $table->tinyInteger('beds24_status')->nullable(); 
+            $table->tinyInteger('beds24_status')->nullable();
             $table->decimal('total_price', 10, 2);
-            $table->decimal('amount_paid', 10, 2)->default(0); 
+            $table->decimal('amount_paid', 10, 2)->default(0);
             $table->decimal('deposit', 10, 2)->default(0);
+            $table->enum('price_source', ['quote', 'manual', 'channel'])->default('channel')->comment('quote = computed from unit rates; manual = staff override; channel = price owned by the OTA/Beds24');
+            $table->jsonb('price_breakdown')->nullable();
+            $table->string('price_override_reason')->nullable();
             $table->string('notes')->nullable();
             $table->timestamps();
 
@@ -42,6 +49,9 @@ return new class extends Migration
             $table->index(['status', 'sync_status'], 'bookings_status_sync_status_idx');
             $table->index('guest_id', 'bookings_guest_idx');
         });
+
+        DB::statement("ALTER TABLE bookings ADD CONSTRAINT bookings_guest_counts_chk CHECK (num_adults >= 1 AND num_children >= 0 AND num_infants >= 0 AND num_pets >= 0)");
+        DB::statement("ALTER TABLE bookings ADD CONSTRAINT bookings_manual_price_reason_chk CHECK (price_source <> 'manual' OR price_override_reason IS NOT NULL)");
 
         DB::statement(<<<'SQL'
             ALTER TABLE bookings

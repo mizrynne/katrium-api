@@ -7,10 +7,13 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Models\Unit;
+use App\Http\Requests\Api\V1\Concerns\UnitPricingRules;
 use App\Rules\IsBusinessPartner;
 
 class UpdateUnitRequest extends FormRequest
 {
+    use UnitPricingRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -59,14 +62,15 @@ class UpdateUnitRequest extends FormRequest
             'code'        => ['prohibited'],
             'unit_number' => ['prohibited'],
             'owner_code'  => ['sometimes', 'string', 'regex:/^[A-Z0-9]{2,6}$/'],
-            'base_rate'   => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'base_rate'   => ['sometimes', 'required', 'numeric', 'min:0', 'max:99999999.99'],
             'partner_share_percent' => ['sometimes', 'numeric', 'between:0,100'],
-        ];
+        ] + $this->pricingRules();
     }
 
     public function after(): array
     {
         return [
+            fn (Validator $validator) => $this->checkPricing($validator, $this->route('unit')),
             function (Validator $validator): void {
                 $parentId = $this->input('parent_id');
  

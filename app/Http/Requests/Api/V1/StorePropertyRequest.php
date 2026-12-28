@@ -47,6 +47,10 @@ class StorePropertyRequest extends FormRequest
             'check_in_time'  => ['nullable', 'date_format:H:i'],
             'check_out_time' => ['nullable', 'date_format:H:i'],
             'is_active'     => ['sometimes', 'boolean'],
+            /** The property has its own parking. */
+            'allows_parking' => ['sometimes', 'boolean'],
+            /** Parking is available outside the property. */
+            'has_parking_outside' => ['sometimes', 'boolean'],
             'code'      => ['nullable', 'string', 'regex:/^[A-Z0-9]{3,6}$/', Rule::unique('properties', 'code')],
             'base_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
         ];

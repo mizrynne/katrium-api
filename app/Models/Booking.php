@@ -13,7 +13,9 @@ class Booking extends Model
         'unit_id', 'guest_id', 'beds24_booking_id', 'api_reference', 'ota_source',
         'sync_status', 'sync_error', 'last_synced_at', 'channel_data', 'channel_confirmation_code',
         'commission_amount', 'check_in', 'check_out', 'num_adults', 'num_children',
-        'status', 'beds24_status', 'total_price', 'amount_paid', 'deposit', 'notes'
+        'num_infants', 'num_pets', 'pet_details', 'vehicle_details',
+        'status', 'beds24_status', 'total_price', 'amount_paid', 'deposit',
+        'price_source', 'price_breakdown', 'price_override_reason', 'notes',
     ];
 
     protected function casts(): array
@@ -26,6 +28,11 @@ class Booking extends Model
             'channel_data' => 'array',
             'num_adults' => 'integer',
             'num_children' => 'integer',
+            'num_infants' => 'integer',
+            'num_pets' => 'integer',
+            'pet_details' => 'array',
+            'vehicle_details' => 'array',
+            'price_breakdown' => 'array',
             'beds24_status' => 'integer',
             'total_price' => 'decimal:2',
             'amount_paid' => 'decimal:2',

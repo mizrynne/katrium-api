@@ -13,9 +13,11 @@ class TransactionCategoriesSeeder extends Seeder
         $rows = [
             ['room-rate',              'Room rental',                       'income',  'operating',        'rental',             ['is_system_locked' => true]],
             ['extras',                 'Extras & add-ons',                  'income',  'operating',        'extras',             []],
-            ['parking-rental',         'Parking rentals',                   'income',  'operating',        'parking',            []],
+            ['parking-fee',            'Parking fees',                      'income',  'operating',        'parking',            []],
+            ['pet-fee',                'Pet fees',                          'income',  'operating',        'pet_fees',           ['is_system_locked' => true]],
             ['forfeited-deposit',      'Forfeited deposit',                 'income',  'operating',        'forfeited_deposit',  ['is_system_locked' => true]],
             ['cleaning-laundry',       'Cleaning and Laundry Fees',         'expense', 'operating',        'cleaning',           []],
+            ['agent-commission',       'Agent commission',                  'expense', 'operating',        'agent',              []],
             ['ads-share',              'Ads Fee',                           'expense', 'operating',        'ads',                []],
             ['guest-treats',           'Guest Treats and Amenities',        'expense', 'operating',        'treats',             []],
             ['prorated-dues',          'Prorated Assoc Dues',               'expense', 'operating',        'dues',               ['is_system_locked' => true, 'owner_addback' => true]],

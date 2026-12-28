@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\V1;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Api\V1\Concerns\BookingDetailRules;
 use App\Models\Booking;
 use App\Support\PartnerScope;
 use Illuminate\Support\Carbon;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Validator;
 
 class UpdateBookingRequest extends FormRequest
 {
+    use BookingDetailRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -29,7 +32,7 @@ class UpdateBookingRequest extends FormRequest
     {
         return [
             'unit_id' => [
-                'required', 'integer',
+                'sometimes', 'integer',
                 Rule::exists('units', 'id')->where(function ($q) {
                     $q->where('is_active', true)->whereNotNull('beds24_room_id');
 
@@ -57,10 +60,10 @@ class UpdateBookingRequest extends FormRequest
             'num_adults' => ['sometimes', 'integer', 'min:1', 'max:99'],
             'num_children' => ['sometimes', 'integer', 'min:0', 'max:99'],
  
-            'total_price' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
+            'total_price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'amount_paid' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
             'deposit' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99'],
-        ];
+        ] + $this->detailRules();
     }
  
     public function after(): array
