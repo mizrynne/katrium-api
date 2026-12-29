@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('unit_number', 20)->comment('Room part of the code, e.g. 201');
             $table->string('code', 30)->unique()->comment('{property.code}-{unit_number}, e.g. AZNP-201');
             $table->string('owner_code', 6)->default('KM')->comment('KM = business-owned, otherwise partner initials');
-            $table->decimal('base_rate', 10, 2)->comment('Nightly rate for direct bookings (Airbnb/Beds24 stays keep the channel price)');
+            $table->decimal('base_rate', 10, 2)->default(2000)->comment('Nightly rate for direct bookings (Airbnb/Beds24 stays keep the channel price)');
             $table->unsignedSmallInteger('base_pax')->nullable()->comment('Guests included in base_rate; NULL = pricing not configured');
             $table->decimal('extra_pax_rate', 10, 2)->nullable()->comment('Per night, per guest over base_pax; 0 = no surcharge; NULL = not configured');
             $table->unsignedSmallInteger('infant_capacity')->default(0)->comment('Infants under 2: free, outside base_pax');
